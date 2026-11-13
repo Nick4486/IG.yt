@@ -10,7 +10,6 @@
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); }
     #redirect-screen { display: flex; height: 100vh; align-items: center; justify-content: center; color: var(--sub); font-size: 14px; }
     
-    /* 響應式外框：手機單欄，電腦自動變寬版雙欄 */
     #dashboard { display: none; max-width: 600px; margin: 0 auto; padding: 18px 16px 50px; }
     .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: 0.3px; }
@@ -21,7 +20,6 @@
     .sidebar { display: flex; flex-direction: column; gap: 16px; }
     .main-area { flex: 1; min-width: 0; }
 
-    /* 電腦版雙欄佈局 (螢幕寬度 >= 900px 自動觸發) */
     @media (min-width: 900px) {
       #dashboard { max-width: 1180px; padding: 28px 24px 60px; }
       .layout-grid { flex-direction: row; align-items: flex-start; gap: 24px; }
@@ -30,27 +28,27 @@
       .video-card { margin-bottom: 0 !important; display: flex; flex-direction: column; justify-content: space-between; }
     }
 
-    /* 區塊面板通用樣式 */
     .panel-box { background: var(--card); border-radius: 14px; padding: 16px; border: 1px solid var(--card-border); }
     .panel-title { font-size: 14px; font-weight: 700; margin: 0 0 12px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
 
-    /* 頂部總覽小數據 */
     .stats-bar { display: flex; gap: 10px; }
     .stat-card { flex: 1; background: var(--card); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--card-border); }
     .stat-label { font-size: 12px; color: var(--sub); }
     .stat-val { font-size: 20px; font-weight: 700; color: #fff; }
     .stat-val.highlight { color: var(--accent); }
 
-    /* 新增影片與分類表單 */
     .form-row { margin-bottom: 12px; }
     .form-label { font-size: 12px; color: var(--sub); margin-bottom: 6px; display: block; }
     input[type="text"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #333; background: #141414; color: #fff; font-size: 13px; outline: none; }
     input[type="text"]:focus { border-color: var(--accent); }
     
+    /* 標籤膠囊與右上角刪除小按鈕 */
     .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pill { background: #262629; color: #bbb; border: 1px solid #333; padding: 5px 11px; border-radius: 18px; font-size: 12px; cursor: pointer; user-select: none; transition: 0.15s; white-space: nowrap; }
+    .pill { background: #262629; color: #bbb; border: 1px solid #333; padding: 5px 10px; border-radius: 18px; font-size: 12px; cursor: pointer; user-select: none; transition: 0.15s; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
     .pill:hover { border-color: #555; color: #fff; }
     .pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .pill-del { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; font-size: 10px; color: #888; background: rgba(255,255,255,0.08); margin-left: 2px; }
+    .pill-del:hover { background: #ff453a; color: #fff; }
     
     .tag-add-row { display: flex; gap: 6px; margin-top: 8px; }
     .tag-add-row input { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
@@ -58,7 +56,10 @@
     .main-btn { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 4px; }
     .main-btn:disabled { opacity: 0.5; }
 
-    /* 左側分類與細膩標籤導覽區 */
+    /* 重複影片提示橫幅 */
+    .dup-banner { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 9px; background: rgba(255, 159, 10, 0.15); border: 1px solid #ff9f0a; color: #ffb340; font-size: 12px; line-height: 1.4; align-items: center; justify-content: space-between; gap: 8px; }
+    .dup-jump-btn { background: #ff9f0a; color: #000; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
     .cat-nav-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
     .cat-nav-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 9px; font-size: 13px; color: #ccc; cursor: pointer; background: transparent; border: none; text-align: left; width: 100%; }
     .cat-nav-item:hover { background: #262629; }
@@ -66,13 +67,11 @@
     .cat-count { font-size: 11px; background: #2c2c2e; color: #999; padding: 2px 8px; border-radius: 10px; }
     .cat-nav-item.active .cat-count { background: var(--accent); color: #fff; }
 
-    /* 手機版分類導覽自動變橫向捲動，不佔垂直空間 */
     @media (max-width: 899px) {
       .cat-nav-list { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
       .cat-nav-item { width: auto; white-space: nowrap; gap: 6px; background: #252528; }
     }
 
-    /* 右側上方搜尋與排序列 */
     .search-toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
     .search-box { flex: 1; min-width: 200px; position: relative; }
     .search-box input { width: 100%; padding: 10px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--card-border); font-size: 13px; }
@@ -80,8 +79,15 @@
     .sort-btn { background: transparent; color: var(--sub); border: none; padding: 6px 11px; font-size: 12px; border-radius: 6px; cursor: pointer; font-weight: 500; }
     .sort-btn.active { background: #2c2c2e; color: #fff; }
 
-    /* 影片卡片與標籤備註展示 */
-    .video-card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--card-border); }
+    .video-card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--card-border); transition: box-shadow 0.3s, border-color 0.3s, transform 0.2s; }
+    /* 重複影片找到時的發光閃爍特效 */
+    @keyframes pulseHighlight {
+      0% { border-color: var(--accent); box-shadow: 0 0 0 0 rgba(255,59,92,0.7); transform: scale(1.01); }
+      50% { border-color: #ffb340; box-shadow: 0 0 22px 4px rgba(255,59,92,0.45); transform: scale(1.015); }
+      100% { border-color: var(--accent); box-shadow: 0 0 0 0 rgba(255,59,92,0); transform: scale(1); }
+    }
+    .video-card.highlight-card { animation: pulseHighlight 1.2s ease-in-out 3; border-color: var(--accent); }
+
     .card-top { display: flex; gap: 12px; align-items: flex-start; }
     .thumb-link { position: relative; display: block; flex-shrink: 0; text-decoration: none; }
     .thumb { width: 116px; height: 65px; border-radius: 8px; object-fit: cover; background: #000; display: block; }
@@ -118,7 +124,6 @@
     .log-del-btn { background: rgba(255,255,255,0.06); color: #999; border: none; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .log-del-btn:hover { background: rgba(255,69,58,0.2); color: #ff453a; }
 
-    /* 彈出視窗通用 */
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
     .modal-box { background: #1c1c1e; border-radius: 16px; max-width: 460px; width: 100%; padding: 18px; border: 1px solid #333; max-height: 92vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -145,7 +150,7 @@
     </div>
 
     <div class="layout-grid">
-      <!-- 左側欄（電腦版固定在左邊，手機版在上方） -->
+      <!-- 左側欄 -->
       <aside class="sidebar">
         <div class="stats-bar">
           <div class="stat-card">
@@ -162,22 +167,27 @@
         <div class="panel-box">
           <div class="panel-title">新增分享影片</div>
           <div class="form-row">
-            <input type="text" id="yt-url" placeholder="貼上 YouTube 影片網址...">
+            <input type="text" id="yt-url" placeholder="貼上 YouTube 影片網址..." oninput="checkDuplicateOnInput()">
+            <!-- 重複影片即時提醒橫幅 -->
+            <div class="dup-banner" id="dup-banner">
+              <span>⚠️ 這部影片你之前已經分享過囉！</span>
+              <button class="dup-jump-btn" id="dup-jump-btn" type="button">帶我去那部片 →</button>
+            </div>
           </div>
           <div class="form-row">
-            <span class="form-label">1. 選擇主分類</span>
+            <span class="form-label">1. 選擇主分類（僅後台自己可見）</span>
             <div class="pill-group" id="add-cat-pills"></div>
           </div>
           <div class="form-row">
-            <span class="form-label">2. 點選細膩標籤（可複選，或手動新增）</span>
+            <span class="form-label">2. 點選細膩標籤（點右邊 ✕ 可永久刪除該標籤）</span>
             <div class="pill-group" id="add-tag-pills"></div>
             <div class="tag-add-row">
-              <input type="text" id="new-tag-input" placeholder="輸入新細膩標籤 (如：逃避型、業力)..." onkeydown="if(event.key==='Enter') addCustomTag('add')">
+              <input type="text" id="new-tag-input" placeholder="輸入新細膩標籤..." onkeydown="if(event.key==='Enter') addCustomTag('add')">
               <button class="mini-btn" onclick="addCustomTag('add')">＋新增</button>
             </div>
           </div>
           <div class="form-row">
-            <span class="form-label">3. 一句話情境備註（選填，方便以後撈片）</span>
+            <span class="form-label">3. 一句話情境備註（僅後台自己可見）</span>
             <input type="text" id="yt-note" placeholder="例如：適合丟給剛分手還在內耗的朋友">
           </div>
           <button class="main-btn" id="add-btn" onclick="createLink()">生成連結並歸檔</button>
@@ -190,7 +200,7 @@
             <span id="reset-filter-btn" style="font-size:11px; color:var(--accent); cursor:pointer; display:none;" onclick="resetFilters()">清除篩選</span>
           </div>
           <div class="cat-nav-list" id="filter-cat-list"></div>
-          <span class="form-label" style="margin-top:8px;">細膩標籤池（點擊過濾影片）</span>
+          <span class="form-label" style="margin-top:8px;">細膩標籤池（點擊過濾，點 ✕ 刪除）</span>
           <div class="pill-group" id="filter-tag-list"></div>
         </div>
       </aside>
@@ -224,7 +234,7 @@
         <div class="pill-group" id="edit-cat-pills"></div>
       </div>
       <div class="form-row">
-        <span class="form-label">細膩標籤（可複選）</span>
+        <span class="form-label">細膩標籤（可複選，點 ✕ 可永久刪除打錯的標籤）</span>
         <div class="pill-group" id="edit-tag-pills"></div>
         <div class="tag-add-row">
           <input type="text" id="edit-new-tag-input" placeholder="新增細膩標籤..." onkeydown="if(event.key==='Enter') addCustomTag('edit')">
@@ -283,29 +293,30 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxZ94DY5KOg6KJrYzZscnyziDxcUdaVPDrQkzJvs3-_HtC_Od-aQQglkw1qn3Y_5pFJ/exec";
     const SHARE_BASE_URL = "https://yt-link-weld.vercel.app/";
 
-    // 預設大分類與初始細膩標籤種子（你隨時可在畫面上直接新增更多細膩標籤）
     const MAIN_CATEGORIES = ['關係與心理', '命理與能量', '人際與溝通', '設計與靈感', '生活與思維', '娛樂與其他'];
     const DEFAULT_TAGS = ['感情觀', '內耗', '課題分離', '算命與運勢', '自我成長', '聊天話題', '搞笑必看'];
+
+    // 記住被你手動按 ✕ 刪除過的預設標籤，永不復活
+    let deletedTagsList = [];
+    try {
+      deletedTagsList = JSON.parse(localStorage.getItem('yt_deleted_tags') || '[]');
+    } catch (e) {}
 
     let cachedData = { links: [], logs: [] };
     let currentSort = 'time';
     let openLogsSet = new Set();
 
-    // 表單選擇狀態
     let selectedAddCat = MAIN_CATEGORIES[0];
     let selectedAddTags = new Set();
-    let knownTagsPool = new Set(DEFAULT_TAGS);
+    let knownTagsPool = new Set(DEFAULT_TAGS.filter(t => !deletedTagsList.includes(t)));
 
-    // 篩選器狀態
     let activeFilterCat = '全部';
     let activeFilterTag = '';
 
-    // 編輯視窗狀態
     let editingItemId = '';
     let selectedEditCat = MAIN_CATEGORIES[0];
     let selectedEditTags = new Set();
 
-    // 畫布狀態
     let currentCardYtId = '';
     let loadedThumbImg = null;
     let loadedAvatarImg = null;
@@ -335,6 +346,11 @@
       loadDashboard();
     }
 
+    // 清理舊 Bug 產生的 ¬e= 亂碼尾巴
+    function cleanTagName(raw) {
+      return String(raw || '').replace(/¬e=.*/g, '').replace(/^#/, '').trim();
+    }
+
     function formatTime(str, showSeconds = false) {
       if (!str) return '';
       const d = new Date(str);
@@ -350,7 +366,71 @@
       return match ? match[1] : null;
     }
 
-    // 渲染新增區的大分類與細膩標籤膠囊
+    // 當貼上網址時，即時檢查是否已經分享過這部影片
+    function checkDuplicateOnInput() {
+      const url = document.getElementById('yt-url').value.trim();
+      const banner = document.getElementById('dup-banner');
+      const jumpBtn = document.getElementById('dup-jump-btn');
+      const ytId = extractYtId(url);
+      if (!ytId) {
+        banner.style.display = 'none';
+        return null;
+      }
+      const existing = (cachedData.links || []).find(item => item.ytId === ytId);
+      if (existing) {
+        banner.style.display = 'flex';
+        jumpBtn.onclick = () => jumpToExistingVideo(existing.id);
+        return existing;
+      } else {
+        banner.style.display = 'none';
+        return null;
+      }
+    }
+
+    // 自動解除篩選、滾動定位到該部重複影片並閃爍紅框
+    function jumpToExistingVideo(id) {
+      resetFilters();
+      setTimeout(() => {
+        const cardEl = document.getElementById(`video-card-${id}`);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          cardEl.classList.remove('highlight-card');
+          void cardEl.offsetWidth; // 觸發重繪以重新播放動畫
+          cardEl.classList.add('highlight-card');
+        }
+      }, 80);
+    }
+
+    // 永久刪除某個細膩標籤（從標籤池與試算表所有影片中移除）
+    async function deleteTagFromPool(tag, event) {
+      if (event) event.stopPropagation();
+      if (!confirm(`確定要永久刪除「#${tag}」這個標籤嗎？`)) return;
+
+      knownTagsPool.delete(tag);
+      selectedAddTags.delete(tag);
+      selectedEditTags.delete(tag);
+      if (activeFilterTag === tag) activeFilterTag = '';
+
+      if (!deletedTagsList.includes(tag)) {
+        deletedTagsList.push(tag);
+        try { localStorage.setItem('yt_deleted_tags', JSON.stringify(deletedTagsList)); } catch (e) {}
+      }
+
+      // 同步清除本地快取中的該標籤，畫面立即反應
+      (cachedData.links || []).forEach(item => {
+        const arr = (item.tags || '').split(',').map(cleanTagName).filter(Boolean);
+        item.tags = arr.filter(t => t !== tag).join(',');
+      });
+
+      renderAddFormPills();
+      renderEditModalPills();
+      renderSidebarFilters();
+      renderList();
+
+      // 通知後端試算表將該標籤從所有影片中移除
+      await fetch(`${GAS_URL}?action=removeTagEverywhere&tag=${encodeURIComponent(tag)}`);
+    }
+
     function renderAddFormPills() {
       const catEl = document.getElementById('add-cat-pills');
       catEl.innerHTML = MAIN_CATEGORIES.map(c => 
@@ -358,9 +438,10 @@
       ).join('');
 
       const tagEl = document.getElementById('add-tag-pills');
-      tagEl.innerHTML = Array.from(knownTagsPool).map(t => 
-        `<span class="pill ${selectedAddTags.has(t) ? 'active' : ''}" onclick="toggleAddTag('${t}')">#${t}</span>`
-      ).join('');
+      tagEl.innerHTML = Array.from(knownTagsPool).map(t => {
+        const safeT = t.replace(/'/g, "\\'");
+        return `<span class="pill ${selectedAddTags.has(t) ? 'active' : ''}" onclick="toggleAddTag('${safeT}')">#${t}<span class="pill-del" title="永久刪除此標籤" onclick="deleteTagFromPool('${safeT}', event)">✕</span></span>`;
+      }).join('');
     }
 
     function selectAddCat(cat) {
@@ -377,8 +458,13 @@
     function addCustomTag(mode) {
       const inputId = mode === 'add' ? 'new-tag-input' : 'edit-new-tag-input';
       const input = document.getElementById(inputId);
-      const raw = input.value.trim().replace(/^#/, '');
+      const raw = cleanTagName(input.value);
       if (!raw) return;
+
+      // 若之前曾刪除過同名標籤，從黑名單移除
+      deletedTagsList = deletedTagsList.filter(t => t !== raw);
+      try { localStorage.setItem('yt_deleted_tags', JSON.stringify(deletedTagsList)); } catch (e) {}
+
       knownTagsPool.add(raw);
       if (mode === 'add') {
         selectedAddTags.add(raw);
@@ -388,6 +474,7 @@
         renderEditModalPills();
       }
       input.value = '';
+      renderSidebarFilters();
     }
 
     async function createLink() {
@@ -397,6 +484,16 @@
       const url = input.value.trim();
       const ytId = extractYtId(url);
       if (!ytId) return alert('請輸入有效的 YouTube 網址');
+
+      // 防呆攔截：檢查這部片是不是已經分享過了
+      const existing = (cachedData.links || []).find(item => item.ytId === ytId);
+      if (existing) {
+        alert(`這部影片你在 ${formatTime(existing.createdAt)} 已經分享過囉！\n系統將不會重複轉換，現在直接帶你去那部影片。`);
+        input.value = '';
+        document.getElementById('dup-banner').style.display = 'none';
+        jumpToExistingVideo(existing.id);
+        return;
+      }
 
       btn.disabled = true;
       btn.innerText = '處理中...';
@@ -408,27 +505,36 @@
       } catch (e) {}
 
       const tagsStr = Array.from(selectedAddTags).join(',');
-      const noteStr = noteInput.value.trim();
+      const memoStr = noteInput.value.trim();
 
-      await fetch(`${GAS_URL}?action=add&ytId=${ytId}&title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&category=${encodeURIComponent(selectedAddCat)}&tags=${encodeURIComponent(tagsStr)}¬e=${encodeURIComponent(noteStr)}`);
+      // 改用 &memo= 傳遞備註，徹底杜絕 ¬e= 被轉碼成 ¬e= 的問題
+      const res = await fetch(`${GAS_URL}?action=add&ytId=${ytId}&title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&category=${encodeURIComponent(selectedAddCat)}&tags=${encodeURIComponent(tagsStr)}&memo=${encodeURIComponent(memoStr)}`).then(r => r.json());
       
       input.value = '';
       noteInput.value = '';
+      document.getElementById('dup-banner').style.display = 'none';
       selectedAddTags.clear();
       btn.disabled = false;
       btn.innerText = '生成連結並歸檔';
+
+      if (res && res.status === 'duplicate' && res.existingId) {
+        alert('這部影片你之前已經分享過囉！現在直接帶你去那部影片。');
+        jumpToExistingVideo(res.existingId);
+        return;
+      }
       loadDashboard();
     }
 
-    // 開啟編輯舊影片分類與備註視窗
     function openEditModal(id) {
       const item = cachedData.links.find(x => x.id === id);
       if (!item) return;
       editingItemId = id;
       selectedEditCat = MAIN_CATEGORIES.includes(item.category) ? item.category : MAIN_CATEGORIES[0];
-      const itemTags = (item.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+      const itemTags = (item.tags || '').split(',').map(cleanTagName).filter(Boolean);
       selectedEditTags = new Set(itemTags);
-      itemTags.forEach(t => knownTagsPool.add(t));
+      itemTags.forEach(t => {
+        if (!deletedTagsList.includes(t)) knownTagsPool.add(t);
+      });
 
       document.getElementById('edit-note-input').value = item.note || '';
       renderEditModalPills();
@@ -441,9 +547,10 @@
         `<span class="pill ${selectedEditCat === c ? 'active' : ''}" onclick="selectedEditCat='${c}'; renderEditModalPills()">${c}</span>`
       ).join('');
 
-      document.getElementById('edit-tag-pills').innerHTML = Array.from(knownTagsPool).map(t =>
-        `<span class="pill ${selectedEditTags.has(t) ? 'active' : ''}" onclick="toggleEditTag('${t}')">#${t}</span>`
-      ).join('');
+      document.getElementById('edit-tag-pills').innerHTML = Array.from(knownTagsPool).map(t => {
+        const safeT = t.replace(/'/g, "\\'");
+        return `<span class="pill ${selectedEditTags.has(t) ? 'active' : ''}" onclick="toggleEditTag('${safeT}')">#${t}<span class="pill-del" title="永久刪除此標籤" onclick="deleteTagFromPool('${safeT}', event)">✕</span></span>`;
+      }).join('');
     }
 
     function toggleEditTag(t) {
@@ -460,10 +567,11 @@
       const btn = document.getElementById('save-meta-btn');
       btn.disabled = true;
       btn.innerText = '儲存中...';
-      const tagsStr = Array.from(selectedEditTags).join(',');
-      const noteStr = document.getElementById('edit-note-input').value.trim();
+      const tagsStr = Array.from(selectedEditTags).map(cleanTagName).filter(Boolean).join(',');
+      const memoStr = document.getElementById('edit-note-input').value.trim();
 
-      await fetch(`${GAS_URL}?action=updateMeta&id=${editingItemId}&category=${encodeURIComponent(selectedEditCat)}&tags=${encodeURIComponent(tagsStr)}¬e=${encodeURIComponent(noteStr)}`);
+      // 使用 &memo= 取代 ¬e=，完全避免 HTML 實體 ¬e= Bug
+      await fetch(`${GAS_URL}?action=updateMeta&id=${editingItemId}&category=${encodeURIComponent(selectedEditCat)}&tags=${encodeURIComponent(tagsStr)}&memo=${encodeURIComponent(memoStr)}`);
       btn.disabled = false;
       btn.innerText = '儲存變更';
       closeEditModal();
@@ -507,7 +615,6 @@
       renderList();
     }
 
-    // 渲染左側分類計數與標籤篩選器
     function renderSidebarFilters() {
       const links = cachedData.links || [];
       const catCounts = { '全部': links.length };
@@ -519,10 +626,14 @@
       links.forEach(item => {
         const c = item.category || '未分類';
         catCounts[c] = (catCounts[c] || 0) + 1;
-        const tArr = (item.tags || '').split(',').map(s => s.trim()).filter(Boolean);
-        tArr.forEach(t => {
-          knownTagsPool.add(t);
-          usedTagsCount[t] = (usedTagsCount[t] || 0) + 1;
+        // 自動淨化讀取到的標籤，去除任何殘留的 ¬e=
+        const cleanArr = Array.from(new Set((item.tags || '').split(',').map(cleanTagName).filter(Boolean)));
+        item.tags = cleanArr.join(',');
+        cleanArr.forEach(t => {
+          if (!deletedTagsList.includes(t)) {
+            knownTagsPool.add(t);
+            usedTagsCount[t] = (usedTagsCount[t] || 0) + 1;
+          }
         });
       });
 
@@ -539,7 +650,8 @@
       const allPoolTags = Array.from(knownTagsPool);
       document.getElementById('filter-tag-list').innerHTML = allPoolTags.map(t => {
         const cnt = usedTagsCount[t] ? ` (${usedTagsCount[t]})` : '';
-        return `<span class="pill ${activeFilterTag === t ? 'active' : ''}" onclick="setFilterTag('${t}')">#${t}${cnt}</span>`;
+        const safeT = t.replace(/'/g, "\\'");
+        return `<span class="pill ${activeFilterTag === t ? 'active' : ''}" onclick="setFilterTag('${safeT}')">#${t}${cnt}<span class="pill-del" title="永久刪除此標籤" onclick="deleteTagFromPool('${safeT}', event)">✕</span></span>`;
       }).join('');
 
       const hasFilter = activeFilterCat !== '全部' || activeFilterTag !== '' || document.getElementById('search-input').value.trim() !== '';
@@ -568,20 +680,17 @@
       const sumClicks = links.reduce((acc, cur) => acc + (Number(cur.clicks) || 0), 0);
       document.getElementById('total-clicks').innerText = sumClicks;
 
-      // 1. 依大分類篩選
       if (activeFilterCat !== '全部') {
         links = links.filter(item => (item.category || '未分類') === activeFilterCat);
       }
 
-      // 2. 依細膩標籤篩選
       if (activeFilterTag !== '') {
         links = links.filter(item => {
-          const tArr = (item.tags || '').split(',').map(s => s.trim());
+          const tArr = (item.tags || '').split(',').map(cleanTagName);
           return tArr.includes(activeFilterTag);
         });
       }
 
-      // 3. 依關鍵字搜尋（同時搜尋標題、備註、分類、細膩標籤）
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       document.getElementById('reset-filter-btn').style.display = (activeFilterCat !== '全部' || activeFilterTag !== '' || q !== '') ? 'inline' : 'none';
 
@@ -608,9 +717,9 @@
         const isOpen = openLogsSet.has(item.id);
         const safeTitle = (item.title || 'YouTube 影片').replace(/'/g, "\\'").replace(/"/g, '"');
         const catName = item.category || '未分類';
-        const itemTags = (item.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+        const itemTags = Array.from(new Set((item.tags || '').split(',').map(cleanTagName).filter(Boolean)));
 
-        const tagsHtml = itemTags.map(t => `<span class="tag-chip" onclick="setFilterTag('${t}')">#${t}</span>`).join('');
+        const tagsHtml = itemTags.map(t => `<span class="tag-chip" onclick="setFilterTag('${t.replace(/'/g, "\\'")}')">#${t}</span>`).join('');
         const noteHtml = item.note ? `<div class="card-note">💡 ${item.note}</div>` : '';
 
         const logsHtml = itemLogs.length
@@ -626,7 +735,7 @@
           : '<div style="padding:4px 0;">尚無點擊明細</div>';
 
         return `
-          <div class="video-card">
+          <div class="video-card" id="video-card-${item.id}">
             <div>
               <div class="card-top">
                 <a class="thumb-link" href="${origYtUrl}" target="_blank" rel="noopener" title="直接觀看原片（不計入點擊）">
@@ -688,7 +797,6 @@
       renderList();
     }
 
-    // --- 以下為原本的無進度條 YT 限動圖產生器 ---
     function loadImgCrossOrigin(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
