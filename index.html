@@ -16,7 +16,6 @@
     .refresh-btn { background: #2c2c2e; color: var(--text); border: none; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; }
     .refresh-btn:active { background: #3a3a3c; }
 
-    /* 手機版專屬快速摺疊列（電腦版自動隱藏） */
     .mobile-quick-bar { display: flex; gap: 8px; margin-bottom: 12px; }
     .mob-toggle-btn { flex: 1; background: var(--card); color: #ddd; border: 1px solid var(--card-border); padding: 9px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
     .mob-toggle-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
@@ -25,7 +24,6 @@
     .sidebar { display: flex; flex-direction: column; gap: 14px; }
     .main-area { flex: 1; min-width: 0; }
 
-    /* 💻 電腦版雙欄佈局 (螢幕寬度 >= 900px) */
     @media (min-width: 900px) {
       #dashboard { max-width: 1180px; padding: 28px 24px 60px; }
       h1 { font-size: 20px; }
@@ -36,15 +34,11 @@
       .video-card { margin-bottom: 0 !important; display: flex; flex-direction: column; justify-content: space-between; }
     }
 
-    /* 📱 手機版極簡優化 (螢幕寬度 <= 899px)：影片優先、收合分類與長標籤 */
     @media (max-width: 899px) {
-      /* 把主影片清單排在最上面，數據卡排最底下 */
       .main-area { order: 1; }
       .sidebar { order: 2; }
-      /* 手機預設隱藏新增表單與分類篩選盒，點頂部按鈕才展開 */
       #add-panel-box, #filter-panel-box { display: none; }
       #add-panel-box.mob-open, #filter-panel-box.mob-open { display: block; margin-bottom: 12px; }
-      /* 手機版卡片隱藏細膩標籤膠囊與長備註，只留編輯小鈕，讓複製與下載超順手 */
       .card-tags-row .cat-badge, .card-tags-row .tag-chip, .card-note { display: none; }
       .card-tags-row { margin-top: 4px; }
     }
@@ -167,16 +161,13 @@
       <button class="refresh-btn" id="refresh-btn" onclick="loadDashboard(true)">↻ 刷新</button>
     </div>
 
-    <!-- 📱 手機版專屬摺疊控制列（預設把新增跟分類收起來，點了才展開） -->
     <div class="mobile-quick-bar">
       <button class="mob-toggle-btn" id="mob-btn-add" onclick="toggleMobilePanel('add')">➕ 新增分享影片</button>
       <button class="mob-toggle-btn" id="mob-btn-filter" onclick="toggleMobilePanel('filter')">🏷️ 分類與標籤篩選</button>
     </div>
 
     <div class="layout-grid">
-      <!-- 電腦版左側欄 / 手機版自動收合並移至下方 -->
       <aside class="sidebar">
-        <!-- 新增影片與分類設定區 -->
         <div class="panel-box" id="add-panel-box">
           <div class="panel-title">新增分享影片</div>
           <div class="form-row">
@@ -205,7 +196,6 @@
           <button class="main-btn" id="add-btn" onclick="createLink()">生成連結並歸檔</button>
         </div>
 
-        <!-- 分類與標籤篩選庫 -->
         <div class="panel-box" id="filter-panel-box">
           <div class="panel-title">
             <span>分類與細膩標籤篩選</span>
@@ -216,7 +206,6 @@
           <div class="pill-group" id="filter-tag-list"></div>
         </div>
 
-        <!-- 總覽數據卡（手機版自動排在最底下，不擋住上方影片） -->
         <div class="stats-bar">
           <div class="stat-card">
             <span class="stat-label">已收錄影片</span>
@@ -229,7 +218,6 @@
         </div>
       </aside>
 
-      <!-- 主影片清單區（手機版自動排在最上方第一順位！） -->
       <main class="main-area">
         <div class="search-toolbar">
           <div class="search-box">
@@ -317,8 +305,8 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbxZ94DY5KOg6KJrYzZscnyziDxcUdaVPDrQkzJvs3-_HtC_Od-aQQglkw1qn3Y_5pFJ/exec";
     const SHARE_BASE_URL = "https://yt-link-weld.vercel.app/";
 
-    const MAIN_CATEGORIES = ['關係與心理學', '命理與能量', '人際與溝通', '飲食與健康', '生活與思維', '娛樂與其他'];
-    const DEFAULT_TAGS = ['感情觀', '內耗', '課題分離', '算命', '自我成長', '聊天話題', '焦慮'];
+    const MAIN_CATEGORIES = ['關係與心理', '命理與能量', '人際與溝通', '設計與靈感', '生活與思維', '娛樂與其他'];
+    const DEFAULT_TAGS = ['感情觀', '內耗', '課題分離', '算命與運勢', '自我成長', '聊天話題', '搞笑必看'];
 
     let deletedTagsList = [];
     try {
@@ -349,18 +337,44 @@
 
     if (trackId) {
       const ua = navigator.userAgent;
-      let device = "其他裝置";
-      if (/iPhone/i.test(ua)) device = "iPhone";
-      else if (/Android/i.test(ua)) device = "Android 手機";
-      else if (/iPad/i.test(ua)) device = "iPad";
-      else if (/Macintosh|Windows/i.test(ua)) device = "電腦";
-      if (/Instagram/i.test(ua)) device += " (IG內建)";
 
-      fetch(`${GAS_URL}?action=click&id=${trackId}&device=${encodeURIComponent(device)}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.url) window.location.replace(data.url);
-        });
+      // 1. 過濾 IG / FB 連結預覽爬蟲機器人（解決平白無故多出「電腦」點擊紀錄的問題）
+      const isBot = /bot|crawl|slurp|spider|facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Discordbot|Googlebot|BingPreview|HeadlessChrome/i.test(ua);
+      
+      // 2. 瀏覽器防抖鎖（同一支手機 5 分鐘內重複載入或切換瀏覽器，只算 1 次點擊）
+      const lockKey = `yt_clicked_${trackId}`;
+      let alreadyClickedRecently = false;
+      try {
+        const lastTime = Number(localStorage.getItem(lockKey) || 0);
+        if (Date.now() - lastTime < 5 * 60 * 1000) {
+          alreadyClickedRecently = true;
+        }
+      } catch (e) {}
+
+      if (isBot || alreadyClickedRecently) {
+        // 如果是爬蟲或 5 分鐘內重複觸發，只抓原網址直接跳轉，不增加點擊數！
+        fetch(`${GAS_URL}?action=getData`)
+          .then(res => res.json())
+          .then(data => {
+            const found = (data.links || []).find(item => item.id === trackId);
+            if (found && found.url) window.location.replace(found.url);
+          });
+      } else {
+        try { localStorage.setItem(lockKey, String(Date.now())); } catch (e) {}
+
+        let device = "其他裝置";
+        if (/iPhone/i.test(ua)) device = "iPhone";
+        else if (/Android/i.test(ua)) device = "Android 手機";
+        else if (/iPad/i.test(ua)) device = "iPad";
+        else if (/Macintosh|Windows/i.test(ua)) device = "電腦";
+        if (/Instagram/i.test(ua)) device += " (IG內建)";
+
+        fetch(`${GAS_URL}?action=click&id=${trackId}&device=${encodeURIComponent(device)}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.url) window.location.replace(data.url);
+          });
+      }
     } else {
       document.title = "YT 分享知識庫 & 追蹤面板";
       document.getElementById('redirect-screen').style.display = 'none';
@@ -369,7 +383,6 @@
       loadDashboard();
     }
 
-    // 手機版展開/收合「新增影片」或「分類篩選」面板
     function toggleMobilePanel(type) {
       const addBox = document.getElementById('add-panel-box');
       const filterBox = document.getElementById('filter-panel-box');
@@ -408,8 +421,9 @@
       return showSeconds ? `${base}:${pad(d.getSeconds())}` : base;
     }
 
+    // 支援所有 YouTube 網址格式（含一般影片、shorts、live 直播、m.youtube、music.youtube）
     function extractYtId(url) {
-      const reg = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const reg = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
       const match = url.match(reg);
       return match ? match[1] : null;
     }
@@ -557,7 +571,6 @@
       btn.disabled = false;
       btn.innerText = '生成連結並歸檔';
 
-      // 手機版新增完自動收起表單
       document.getElementById('add-panel-box').classList.remove('mob-open');
       document.getElementById('mob-btn-add').classList.remove('active');
 
@@ -699,7 +712,6 @@
       const hasFilter = activeFilterCat !== '全部' || activeFilterTag !== '' || document.getElementById('search-input').value.trim() !== '';
       document.getElementById('reset-filter-btn').style.display = hasFilter ? 'inline' : 'none';
       
-      // 手機版如果有套用篩選，在按鈕上顯示提示
       const mobFilterBtn = document.getElementById('mob-btn-filter');
       if (mobFilterBtn) {
         const filterLabel = activeFilterTag ? `#${activeFilterTag}` : (activeFilterCat !== '全部' ? activeFilterCat : '分類與標籤篩選');
@@ -764,7 +776,7 @@
         const origYtUrl = item.url || `https://www.youtube.com/watch?v=${item.ytId}`;
         const itemLogs = logs.filter(l => l.id === item.id);
         const isOpen = openLogsSet.has(item.id);
-        const safeTitle = (item.title || 'YouTube 影片').replace(/'/g, "\\'").replace(/"/g, '"');
+        const safeTitle = (item.title || 'YouTube 影片').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         const catName = item.category || '未分類';
         const itemTags = Array.from(new Set((item.tags || '').split(',').map(cleanTagName).filter(Boolean)));
 
