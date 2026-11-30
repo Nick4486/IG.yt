@@ -8,7 +8,8 @@
     :root { --bg: #121212; --card: #1e1e1e; --card-border: #2a2a2a; --text: #f0f0f0; --sub: #8e8e93; --accent: #ff3b5c; --accent-soft: rgba(255,59,92,0.15); }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); }
-    #redirect-screen { display: flex; height: 100vh; align-items: center; justify-content: center; color: var(--sub); font-size: 14px; }
+    #redirect-screen { display: flex; flex-direction: column; gap: 12px; height: 100vh; align-items: center; justify-content: center; color: var(--sub); font-size: 14px; }
+    #fallback-link { color: #888; font-size: 12px; text-decoration: underline; display: none; }
     
     #dashboard { display: none; max-width: 600px; margin: 0 auto; padding: 16px 14px 50px; }
     .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -153,7 +154,10 @@
 </head>
 <body>
 
-  <div id="redirect-screen">正在前往 YouTube...</div>
+  <div id="redirect-screen">
+    <div>正在前往 YouTube...</div>
+    <a id="fallback-link" href="#">若未自動跳轉，請點此開啟影片</a>
+  </div>
 
   <div id="dashboard">
     <div class="header-row">
@@ -335,13 +339,30 @@
     const params = new URLSearchParams(window.location.search);
     const trackId = params.get('id');
 
+    // 支援所有 YouTube 網址格式
+    function extractYtId(url) {
+      if (!url) return null;
+      const reg = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      const match = String(url).match(reg);
+      return match ? match[1] : null;
+    }
+
+    // 確保任何網址都能組出合法可跳轉的 YouTube 連結，避免空值卡死
+    function buildSafeYtTarget(item) {
+      if (!item) return null;
+      if (item.ytId && String(item.ytId).length === 11) {
+        return `https://www.youtube.com/watch?v=${item.ytId}`;
+      }
+      if (item.url && String(item.url).startsWith('http')) {
+        return item.url;
+      }
+      return null;
+    }
+
     if (trackId) {
       const ua = navigator.userAgent;
-
-      // 1. 過濾 IG / FB 連結預覽爬蟲機器人（解決平白無故多出「電腦」點擊紀錄的問題）
       const isBot = /bot|crawl|slurp|spider|facebookexternalhit|Facebot|WhatsApp|Twitterbot|TelegramBot|Discordbot|Googlebot|BingPreview|HeadlessChrome/i.test(ua);
       
-      // 2. 瀏覽器防抖鎖（同一支手機 5 分鐘內重複載入或切換瀏覽器，只算 1 次點擊）
       const lockKey = `yt_clicked_${trackId}`;
       let alreadyClickedRecently = false;
       try {
@@ -351,13 +372,32 @@
         }
       } catch (e) {}
 
+      // 保底救援機制：若 3 秒後仍未跳轉，顯示手動點擊連結並嘗試從資料表撈出目標
+      const fallbackTimer = setTimeout(() => {
+        fetch(`${GAS_URL}?action=getData`)
+          .then(r => r.json())
+          .then(data => {
+            const found = (data.links || []).find(item => item.id === trackId);
+            const target = buildSafeYtTarget(found);
+            if (target) {
+              const fb = document.getElementById('fallback-link');
+              fb.href = target;
+              fb.style.display = 'inline';
+              window.location.replace(target);
+            }
+          }).catch(() => {});
+      }, 2800);
+
       if (isBot || alreadyClickedRecently) {
-        // 如果是爬蟲或 5 分鐘內重複觸發，只抓原網址直接跳轉，不增加點擊數！
         fetch(`${GAS_URL}?action=getData`)
           .then(res => res.json())
           .then(data => {
             const found = (data.links || []).find(item => item.id === trackId);
-            if (found && found.url) window.location.replace(found.url);
+            const target = buildSafeYtTarget(found);
+            if (target) {
+              clearTimeout(fallbackTimer);
+              window.location.replace(target);
+            }
           });
       } else {
         try { localStorage.setItem(lockKey, String(Date.now())); } catch (e) {}
@@ -372,7 +412,22 @@
         fetch(`${GAS_URL}?action=click&id=${trackId}&device=${encodeURIComponent(device)}`)
           .then(res => res.json())
           .then(data => {
-            if (data.url) window.location.replace(data.url);
+            if (data && data.url && String(data.url).startsWith('http')) {
+              clearTimeout(fallbackTimer);
+              window.location.replace(data.url);
+            } else {
+              // 若後端回傳的 url 欄位為空或異常，改用 ytId 組合標準網址跳轉
+              return fetch(`${GAS_URL}?action=getData`)
+                .then(r => r.json())
+                .then(all => {
+                  const found = (all.links || []).find(item => item.id === trackId);
+                  const target = buildSafeYtTarget(found);
+                  if (target) {
+                    clearTimeout(fallbackTimer);
+                    window.location.replace(target);
+                  }
+                });
+            }
           });
       }
     } else {
@@ -419,13 +474,6 @@
       const pad = n => String(n).padStart(2, '0');
       const base = `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       return showSeconds ? `${base}:${pad(d.getSeconds())}` : base;
-    }
-
-    // 支援所有 YouTube 網址格式（含一般影片、shorts、live 直播、m.youtube、music.youtube）
-    function extractYtId(url) {
-      const reg = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-      const match = url.match(reg);
-      return match ? match[1] : null;
     }
 
     function checkDuplicateOnInput() {
@@ -537,8 +585,8 @@
       const input = document.getElementById('yt-url');
       const noteInput = document.getElementById('yt-note');
       const btn = document.getElementById('add-btn');
-      const url = input.value.trim();
-      const ytId = extractYtId(url);
+      const rawUrl = input.value.trim();
+      const ytId = extractYtId(rawUrl);
       if (!ytId) return alert('請輸入有效的 YouTube 網址');
 
       const existing = (cachedData.links || []).find(item => item.ytId === ytId);
@@ -553,16 +601,19 @@
       btn.disabled = true;
       btn.innerText = '處理中...';
 
+      // 統一轉成乾淨標準的 YouTube 網址存入資料庫，避免各種分享參數導致跳轉卡住
+      const cleanYtUrl = `https://www.youtube.com/watch?v=${ytId}`;
+
       let title = 'YouTube 影片';
       try {
-        const oembed = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`).then(r => r.json());
+        const oembed = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(cleanYtUrl)}&format=json`).then(r => r.json());
         if (oembed.title) title = oembed.title;
       } catch (e) {}
 
       const tagsStr = Array.from(selectedAddTags).join(',');
       const memoStr = noteInput.value.trim();
 
-      const res = await fetch(`${GAS_URL}?action=add&ytId=${ytId}&title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}&category=${encodeURIComponent(selectedAddCat)}&tags=${encodeURIComponent(tagsStr)}&memo=${encodeURIComponent(memoStr)}`).then(r => r.json());
+      const res = await fetch(`${GAS_URL}?action=add&ytId=${ytId}&title=${encodeURIComponent(title)}&url=${encodeURIComponent(cleanYtUrl)}&category=${encodeURIComponent(selectedAddCat)}&tags=${encodeURIComponent(tagsStr)}&memo=${encodeURIComponent(memoStr)}`).then(r => r.json());
       
       input.value = '';
       noteInput.value = '';
@@ -773,7 +824,7 @@
 
       listEl.innerHTML = links.map(item => {
         const directShareUrl = `${SHARE_BASE_URL}?id=${item.id}`;
-        const origYtUrl = item.url || `https://www.youtube.com/watch?v=${item.ytId}`;
+        const origYtUrl = buildSafeYtTarget(item) || `https://www.youtube.com/watch?v=${item.ytId}`;
         const itemLogs = logs.filter(l => l.id === item.id);
         const isOpen = openLogsSet.has(item.id);
         const safeTitle = (item.title || 'YouTube 影片').replace(/'/g, "\\'").replace(/"/g, '&quot;');
