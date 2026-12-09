@@ -85,8 +85,26 @@ h1{font-size:19px;margin:0}
 .mbox{background:#1c1c1e;border:1px solid #333;border-radius:16px;max-width:460px;width:100%;padding:18px;max-height:92vh;overflow-y:auto}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700}
 .mact{display:flex;gap:8px;margin-top:14px}.mact .btn{flex:1;padding:11px;font-size:14px}
-canvas{max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:12px;background:#0f0f0f;display:block;margin:0 auto 12px;border:1px solid #2c2c2e}
+canvas{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:12px;background:#0f0f0f;display:block;margin:0 auto 12px;border:1px solid #2c2c2e}
 .two{display:flex;gap:8px}.two>div{flex:1}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:3px;background:#252528;border:2px solid #333;border-radius:12px;padding:10px 6px;text-align:center}
+.mode b{font-size:14px}.mode small{font-size:11px;color:var(--sub)}
+.mode.on{border-color:var(--ac);background:var(--acs)}.mode.on b{color:var(--ac)}
+.ico{display:block;border:2px solid currentColor;border-radius:4px;margin-bottom:3px;color:#777;position:relative}
+.mode.on .ico{color:var(--ac)}
+.ico.st{width:16px;height:28px}.ico.cd{width:28px;height:18px;margin-top:5px;margin-bottom:8px}
+.ico.st::after{content:"";position:absolute;left:2px;right:2px;top:9px;height:8px;background:currentColor;border-radius:2px;opacity:.6}
+.bgseg{margin-bottom:12px}.bgseg button{flex:1}
+.mact.sticky{position:sticky;bottom:-18px;background:#1c1c1e;padding:10px 0 4px;margin-top:10px;flex-wrap:wrap}
+.mact.sticky .btn{flex:1 1 0;padding:10px 4px;font-size:13px}
+.mact.sticky .btn.pri{flex-basis:100%;order:-1;padding:12px;font-size:15px}
+.card .grp .btn.pri{box-shadow:0 2px 10px rgba(255,59,92,.25)}
+@media(max-width:899px){
+  .acts{gap:10px}.acts .grp{width:100%}.acts .grp .btn{flex:1;padding:11px 8px;font-size:14px}
+  .acts .badge{margin-right:auto}
+  .acts .grp .btn.ghost.danger{flex:0 0 auto;opacity:.7}
+}
 #toasts{position:fixed;left:0;right:0;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:99;pointer-events:none}
 .toast{pointer-events:auto;background:#2c2c2e;border:1px solid #444;border-radius:12px;padding:10px 14px;font-size:13px;display:flex;gap:12px;align-items:center;max-width:92vw}
 .toast button{background:transparent;border:0;color:var(--ac);font-weight:700}
@@ -190,13 +208,18 @@ canvas{max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:12px;
   <div class="mbox" role="dialog" aria-label="製作限動圖">
     <div class="mhead"><span>製作無進度條 YT 限動圖</span><button class="btn ghost" data-act="closeCard" aria-label="關閉">✕</button></div>
     <canvas id="cv" width="1280" height="920"></canvas>
-    <div class="seg" style="margin-bottom:10px"><button data-act="cardMode" data-m="card" class="on">卡片</button><button data-act="cardMode" data-m="story">全版限動 1080×1920</button></div>
+    <div class="modes" role="tablist" aria-label="版型">
+      <button class="mode" data-act="cardMode" data-m="story" role="tab"><i class="ico st"></i><b>全版限動</b><small>1080×1920・直接貼 IG</small></button>
+      <button class="mode" data-act="cardMode" data-m="card" role="tab"><i class="ico cd"></i><b>橫幅卡片</b><small>只有影片卡，無背景</small></button>
+    </div>
+    <div class="seg bgseg" id="bgSeg"><button data-act="cardBg" data-b="blur" class="on">模糊縮圖背景</button><button data-act="cardBg" data-b="dark">純黑背景</button></div>
     <span class="lab" style="margin-top:0">影片標題</span><input type="text" id="cTitle">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="lab" style="margin:0">標題字體大小</span><span id="cSizeV" style="font-size:12px;color:var(--ac);font-weight:600">46px</span></div>
     <input type="range" id="cSize" min="32" max="64" value="46" style="width:100%;accent-color:var(--ac)">
     <div class="two"><div><span class="lab">頻道名稱</span><input type="text" id="cAuthor"></div><div><span class="lab">觀看數與時間</span><input type="text" id="cViews" placeholder="4.6萬  3 年前"></div></div>
-    <div class="mact">
+    <div class="mact sticky">
       <button class="btn" data-act="pickAvatar">換頭像</button><input type="file" id="avatarFile" accept="image/*" hidden>
+      <button class="btn" data-act="copyCardLink" id="cpLink">複製連結</button>
       <button class="btn" data-act="dlCard">下載</button>
       <button class="btn pri" data-act="shareCard">分享到 IG</button>
     </div>
@@ -496,7 +519,8 @@ function loadImg(url) {
 }
 async function openCard(id) {
   const l = S.links.find(x => x.id === id); if (!l) return;
-  S.card = { ytId: l.ytId, thumb: null, avatar: null, mode: lsGet('cardMode') || 'card', file: null };
+  S.card = { id: l.id, ytId: l.ytId, thumb: null, avatar: null, mode: lsGet('cardMode') || 'story', bg: lsGet('cardBg') || 'blur', file: null };
+  document.querySelectorAll('[data-act=cardBg]').forEach(b => b.classList.toggle('on', b.dataset.b === S.card.bg));
   $('#cTitle').value = l.title; $('#cAuthor').value = l.author;
   $('#cViews').value = l.views ? [fmtViews(l.views), fmtAgo(l.publishedAt)].filter(Boolean).join('  ') : '';
   $('#cardModal').hidden = false; setMode(S.card.mode, true); drawCard();
@@ -513,7 +537,8 @@ async function openCard(id) {
 }
 function setMode(m, silent) {
   S.card.mode = m; lsSet('cardMode', m);
-  document.querySelectorAll('[data-act=cardMode]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.querySelectorAll('[data-act=cardMode]').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('#bgSeg').hidden = m !== 'story';
   if (!silent) drawCard();
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -578,7 +603,16 @@ function drawCard() {
   const cv = $('#cv'), cx = cv.getContext('2d');
   if (C.mode === 'story') {
     cv.width = 1080; cv.height = 1920; cx.fillStyle = '#0f0f0f'; cx.fillRect(0, 0, 1080, 1920);
-    const w = 1016, h = off.height * (w / off.width); cx.drawImage(off, 32, (1920 - h) / 2, w, h);
+    if (C.bg === 'blur' && C.thumb) {
+      // 縮小再放大 = 通用的模糊（不依賴 ctx.filter，iOS 也能用）
+      const sm = document.createElement('canvas'); sm.width = 18; sm.height = 32;
+      const sc = Math.max(18 / C.thumb.width, 32 / C.thumb.height);
+      sm.getContext('2d').drawImage(C.thumb, (18 - C.thumb.width * sc) / 2, (32 - C.thumb.height * sc) / 2, C.thumb.width * sc, C.thumb.height * sc);
+      cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(sm, 0, 0, 1080, 1920);
+      cx.fillStyle = 'rgba(0,0,0,.45)'; cx.fillRect(0, 0, 1080, 1920);
+    }
+    const w = 1016, h = off.height * (w / off.width);
+    cx.save(); cx.shadowColor = 'rgba(0,0,0,.55)'; cx.shadowBlur = 60; cx.shadowOffsetY = 20; cx.drawImage(off, 32, (1920 - h) / 2, w, h); cx.restore();
   } else { cv.width = off.width; cv.height = off.height; cx.drawImage(off, 0, 0); }
   stageFile();
 }
@@ -632,6 +666,8 @@ document.addEventListener('click', e => {
     case 'story': openCard(id); break;
     case 'closeCard': $('#cardModal').hidden = true; S.card = null; break;
     case 'cardMode': setMode(b.dataset.m); break;
+    case 'cardBg': if (S.card) { S.card.bg = b.dataset.b; lsSet('cardBg', S.card.bg); document.querySelectorAll('[data-act=cardBg]').forEach(x => x.classList.toggle('on', x === b)); drawCard(); } break;
+    case 'copyCardLink': if (S.card) copyAsync(Promise.resolve(linkOf(S.card.id))).then(ok => { toast(ok ? '連結已複製 ✓' : '複製失敗'); if (ok) { b.textContent = '已複製！'; setTimeout(() => (b.textContent = '複製連結'), 1500); } }); break;
     case 'pickAvatar': $('#avatarFile').click(); break;
     case 'dlCard': dlCard(); break;
     case 'shareCard': shareCard(); break;
