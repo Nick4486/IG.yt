@@ -5,7 +5,8 @@
 // - 去重指紋 = SHA-256(IP + 裝置類別 + id)，不含瀏覽器，因此 IG 內建 → 外部瀏覽器仍算同一人。
 export const config = { runtime: 'edge' };
 
-const TTL_MS = 6 * 60 * 60 * 1000;
+// - 瀏覽器/App 的「背景預載」（Sec-Purpose / Purpose / X-Purpose: prefetch|preview）照樣轉址，但不記點擊。
+const TTL_MS = 60 * 60 * 1000; // 邊緣記憶體快取 1 小時（刪除影片後最多 1 小時內仍可能轉址）
 const NEG_TTL_MS = 60 * 1000;
 const memo = new Map(); // id -> { url, exp }
 
@@ -25,7 +26,7 @@ export default async function handler(req, ctx) {
   if (!target) return plain('Not found', 404);
 
   const ua = req.headers.get('user-agent') || '';
-  if (LOG_KEY && req.method === 'GET' && ua && !BOT_RE.test(ua)) {
+  if (LOG_KEY && req.method === 'GET' && ua && !BOT_RE.test(ua) && !isPrefetch(req.headers)) {
     const device = deviceOf(ua);
     const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim();
     const task = sha256(`${ip}|${deviceBase(device)}|${id}`).then((fp) =>
@@ -99,6 +100,11 @@ function deviceOf(ua) {
   return d;
 }
 const deviceBase = (d) => d.replace(/ \(IG內建\)$/, '');
+
+const PREFETCH_RE = /prefetch|preview|prerender/i;
+function isPrefetch(h) {
+  return ['sec-purpose', 'purpose', 'x-purpose', 'x-moz'].some((k) => PREFETCH_RE.test(h.get(k) || ''));
+}
 
 async function sha256(s) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
