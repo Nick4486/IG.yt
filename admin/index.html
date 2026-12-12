@@ -145,6 +145,11 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
 .imp-it .t{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .imp-it .s{font-size:12px;color:var(--t3);margin-top:3px}
 .imp-it select{margin-top:6px;background:var(--fill2);color:var(--t1);border:0;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px}
+.imp-it input[type=checkbox]{pointer-events:none}
+.imp-it .tgl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--t2)}
+.imp-it .tgl .lk{font-size:12px;padding:2px 4px}
+.imp-tp{grid-column:1/-1;background:var(--side);border-radius:10px;padding:10px;cursor:default}
+.imp-tp .pill{font-size:12px;padding:5px 10px}
 .badge{font-size:11px;padding:1px 6px;border-radius:6px;background:#3a2a10;color:#ffb340;margin-left:6px}
 #gate{max-width:360px;margin:18vh auto 0;padding:0 18px}
 #gate p{color:var(--t3);font-size:14px}
@@ -199,7 +204,7 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
         <div class="dup" id="dup" hidden><span>這部影片已經分享過了</span><button data-act="jumpDup">帶我去</button></div>
         <span class="lab">分類（記住上次選擇）</span>
         <div class="pills" id="addCats"></div>
-        <span class="lab">標籤（可事後再補）</span>
+        <span class="lab" style="display:flex;justify-content:space-between;align-items:center">標籤（可事後再補）<button class="lk" data-act="manage" id="manageBtn2" style="letter-spacing:0">管理／刪除標籤</button></span>
         <div class="pills" id="addTags"></div>
         <div class="row2"><input type="text" id="newTag" placeholder="新標籤…"><button class="btn" data-act="addTag" data-m="add">＋</button></div>
         <span class="lab">一句話情境備註（可留空）</span>
@@ -240,7 +245,7 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
     <div class="mhead"><span>編輯分類、標籤與備註</span><button class="btn ghost" data-act="closeEdit" aria-label="關閉">✕</button></div>
     <span class="lab" style="margin-top:0">主分類</span><div class="pills" id="edCats"></div>
     <span class="lab">標籤</span><div class="pills" id="edTags"></div>
-    <div class="row"><input type="text" id="edNewTag" placeholder="新標籤…"><button class="btn" data-act="addTag" data-m="edit">＋</button></div>
+    <div class="row2"><input type="text" id="edNewTag" placeholder="輸入新標籤後按 Enter 或＋"><button class="btn" data-act="addTag" data-m="edit" aria-label="新增標籤">＋</button></div>
     <span class="lab">備註</span><input type="text" id="edNote">
     <div class="mact"><button class="btn" data-act="closeEdit">取消</button><button class="btn pri" data-act="saveEdit">儲存</button></div>
   </div>
@@ -285,7 +290,7 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
       <span id="impCount" style="margin-left:auto"></span>
     </div>
     <span class="lab" style="margin-top:4px">匯入時一併加上的標籤（逗號分隔，可留空）</span>
-    <input type="text" id="impTags" value="舊推薦">
+    <input type="text" id="impTags" value="" placeholder="例如：冥想靜心（每部影片也可以點「標籤」個別選）">
     <div class="imp-list" id="impList" style="margin-top:12px"></div>
     <div style="text-align:center;margin-top:10px"><button class="btn" data-act="impMore" id="impMore" hidden>再讀 50 部</button></div>
     <div class="mact sticky"><button class="btn pri" data-act="impSave" id="impSave" disabled>匯入已選影片</button></div>
@@ -444,6 +449,7 @@ function renderSide() {
     `<span class="pill${S.tag === t ? ' on' : ''}" ><button style="all:unset;cursor:pointer" data-act="tag" data-v="${esc(t)}">#${esc(t)}${used[t] ? ' (' + used[t] + ')' : ''}</button>` +
     (S.manage ? `<button class="x" data-act="delTag" data-v="${esc(t)}" aria-label="刪除標籤 ${esc(t)}">✕</button>` : '') + `</span>`).join('') || '<span class="sync">還沒有標籤</span>';
   $('#manageBtn').textContent = S.manage ? '完成' : '管理標籤';
+  $('#manageBtn2').textContent = S.manage ? '完成' : '管理／刪除標籤';
   $('#resetBtn').hidden = !(S.cat !== '全部' || S.tag || S.q);
   $('#mobFilter').textContent = '＃ ' + (S.tag || '標籤');
   $('#nVideos').textContent = S.links.length;
@@ -452,7 +458,9 @@ function renderSide() {
 
 function renderAdd() {
   $('#addCats').innerHTML = CATS.map(c => pill(esc(c), S.addCat === c, 'addCat', `data-v="${esc(c)}"`)).join('');
-  $('#addTags').innerHTML = S.tags.map(t => pill('#' + esc(t), S.addTags.has(t), 'addTagSel', `data-v="${esc(t)}"`)).join('');
+  $('#addTags').innerHTML = S.tags.map(t => S.manage
+    ? `<span class="pill${S.addTags.has(t) ? ' on' : ''}"><button style="all:unset;cursor:pointer" data-act="addTagSel" data-v="${esc(t)}">#${esc(t)}</button><button class="x" data-act="delTag" data-v="${esc(t)}" aria-label="刪除標籤 ${esc(t)}">✕</button></span>`
+    : pill('#' + esc(t), S.addTags.has(t), 'addTagSel', `data-v="${esc(t)}"`)).join('') || '<span class="sync">還沒有標籤</span>';
 }
 
 function card(l) {
@@ -549,6 +557,7 @@ async function addTag(mode) {
 async function delTag(t) {
   if (!confirm(`確定要從「所有影片」永久移除標籤 #${t} 嗎？`)) return;
   S.tags = S.tags.filter(x => x !== t); S.addTags.delete(t); if (S.tag === t) S.tag = '';
+  S.imp.items.forEach(it => it.tags && it.tags.delete(t));
   S.links.forEach(l => { l.tags = l.tags.filter(x => x !== t); });
   renderAll();
   try { await api('deleteTag', { tag: t }); } catch (e) { toast('刪除標籤失敗，請重新整理'); load(true); }
@@ -617,6 +626,17 @@ function suggestCat(it) {
   const r = CAT_RULES.find(([c, re]) => CATS.includes(c) && re.test(s));
   return r ? r[0] : '未分類';
 }
+// 建議標籤：①標題裡直接出現的既有標籤 ②同頻道已收錄影片最常用的標籤（最多 3 個）③冥想／健康關鍵字。最多 6 個。
+function suggestTags(it) {
+  const out = new Set();
+  const title = `${it.title}`;
+  S.tags.forEach(t => { if (t.length >= 2 && title.includes(t)) out.add(t); });
+  const cnt = {};
+  S.links.filter(l => l.channelId && l.channelId === it.channelId).forEach(l => l.tags.forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }));
+  Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3).forEach(t => out.add(t));
+  TAG_RULES.forEach(([t, re]) => { if (re.test(title)) out.add(t); });
+  return new Set([...out].slice(0, 6));
+}
 function impSetSrc(s) {
   S.imp.src = s;
   document.querySelectorAll('[data-act=impSrc]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
@@ -648,7 +668,7 @@ async function impLoad(more) {
       seen.add(it.ytId);
       it.added = have.has(it.ytId);
       it.cat = suggestCat(it);
-      it.sugTags = TAG_RULES.filter(([, re]) => re.test(it.title)).map(x => x[0]);
+      it.tags = suggestTags(it);
       it.sel = false;
       I.items.push(it);
     });
@@ -674,13 +694,29 @@ function impRender() {
   $('#impSave').disabled = !nSel || I.saving;
   $('#impSave').textContent = I.saving ? '匯入中…' : `匯入已選影片（${nSel}）`;
   const opts = c => [...CATS, '未分類'].map(x => `<option${x === c ? ' selected' : ''}>${esc(x)}</option>`).join('');
-  $('#impList').innerHTML = vis.map(it => `<label class="imp-it${it.sel ? ' sel' : ''}">
-    <input type="checkbox" data-imp="${esc(it.ytId)}"${it.sel ? ' checked' : ''}${it.added ? ' disabled' : ''}>
-    <img loading="lazy" alt="" src="https://img.youtube.com/vi/${esc(it.ytId)}/mqdefault.jpg">
+  const y = it => esc(it.ytId);
+  $('#impList').innerHTML = vis.map(it => `<div class="imp-it${it.sel ? ' sel' : ''}" data-act="impToggle" data-yt="${y(it)}">
+    <input type="checkbox" tabindex="-1" aria-hidden="true"${it.sel ? ' checked' : ''}${it.added ? ' disabled' : ''}>
+    <img loading="lazy" alt="" src="https://img.youtube.com/vi/${y(it)}/mqdefault.jpg">
     <div><div class="t">${esc(it.title)}</div>
-      <div class="s">${esc(it.author)} · ${fmtDur(it.dur)} · ${it.addedAt ? '按讚於 ' + esc(fmtTime(it.addedAt).slice(0, 10)) : '發布於 ' + esc(fmtTime(it.publishedAt).slice(0, 10))}${it.ytCat === '20' ? '<span class="badge">遊戲</span>' : ''}${it.added ? '<span class="badge">已收錄</span>' : ''}${it.sugTags.map(t => ' #' + esc(t)).join('')}</div>
-      ${it.added ? '' : `<select data-impcat="${esc(it.ytId)}" aria-label="分類">${opts(it.cat)}</select>`}</div></label>`).join('')
+      <div class="s">${esc(it.author)} · ${fmtDur(it.dur)} · ${it.addedAt ? '按讚於 ' + esc(fmtTime(it.addedAt).slice(0, 10)) : '發布於 ' + esc(fmtTime(it.publishedAt).slice(0, 10))}${it.ytCat === '20' ? '<span class="badge">遊戲</span>' : ''}${it.added ? '<span class="badge">已收錄</span>' : ''}</div>
+      ${it.added ? '' : `<select data-impcat="${y(it)}" aria-label="分類">${opts(it.cat)}</select>
+      <div class="tgl">${[...it.tags].map(t => '#' + esc(t)).join(' ') || '<span>（沒有標籤）</span>'}<button class="lk" data-act="impTagOpen" data-yt="${y(it)}">${I.tagOpen === it.ytId ? '收起' : '✎ 標籤'}</button></div>`}</div>
+    ${!it.added && I.tagOpen === it.ytId ? `<div class="imp-tp" data-act="impNoop"><div class="pills">${S.tags.map(t => `<button class="pill${it.tags.has(t) ? ' on' : ''}" data-act="impTagT" data-yt="${y(it)}" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}</div>
+      <div class="row2"><input type="text" id="impNewTag" placeholder="新標籤，按 Enter 加入"><button class="btn" data-act="impTagNew" data-yt="${y(it)}" aria-label="新增標籤">＋</button></div></div>` : ''}
+  </div>`).join('')
     || `<div class="empty">${I.loading ? '讀取中…' : I.loaded ? (I.items.length ? '目前的篩選把影片都藏起來了' : '沒有影片') : '選好來源後按「讀取影片」'}</div>`;
+}
+const impItem = yt => S.imp.items.find(x => x.ytId === yt);
+function impTagNew(yt) {
+  const it = impItem(yt), input = $('#impNewTag');
+  if (!it || !input) return;
+  const t = input.value.replace(/^#/, '').replace(/[,\n]/g, ' ').trim().slice(0, 30);
+  if (!t) return;
+  if (!S.tags.includes(t)) { S.tags.push(t); api('addTag', { tag: t }).catch(() => toast('標籤同步失敗')); renderSide(); renderAdd(); }
+  it.tags.add(t); it.sel = true;
+  impRender();
+  const ni = $('#impNewTag'); if (ni) ni.focus();
 }
 async function impSave() {
   const I = S.imp, sel = I.items.filter(x => x.sel && !x.added);
@@ -691,7 +727,7 @@ async function impSave() {
   try {
     for (let i = 0; i < sel.length; i += 100) {
       const chunk = sel.slice(i, i + 100);
-      const r = await api('bulkAdd', { items: chunk.map(it => ({ ytId: it.ytId, category: it.cat, tags: [...new Set([...it.sugTags, ...extra])], note: '', when: it.addedAt || it.publishedAt || 0 })) });
+      const r = await api('bulkAdd', { items: chunk.map(it => ({ ytId: it.ytId, category: it.cat, tags: [...new Set([...it.tags, ...extra])], note: '', when: it.addedAt || it.publishedAt || 0 })) });
       (r.added || []).forEach(l => { S.links.push(l); l.tags.forEach(t => { if (!S.tags.includes(t)) S.tags.push(t); }); });
       added += (r.added || []).length; skipped += r.skipped || 0;
       const have = new Set(S.links.map(l => l.ytId));
@@ -843,7 +879,7 @@ document.addEventListener('click', e => {
     case 'jumpDup': { const x = S.links.find(l => l.ytId === extractYtId($('#url').value)); if (x) jumpTo(x.id); break; }
     case 'cat': S.cat = v; S.limit = PAGE; renderSide(); renderList(); break;
     case 'tag': S.tag = S.tag === v ? '' : v; S.limit = PAGE; renderSide(); renderList(); break;
-    case 'manage': S.manage = !S.manage; renderSide(); break;
+    case 'manage': S.manage = !S.manage; renderSide(); renderAdd(); break;
     case 'delTag': delTag(v); break;
     case 'reset': S.cat = '全部'; S.tag = ''; S.q = ''; $('#q').value = ''; S.limit = PAGE; renderSide(); renderList(); break;
     case 'sort': S.sort = b.dataset.s; document.querySelectorAll('[data-act=sort]').forEach(x => x.classList.toggle('on', x === b)); renderList(); break;
@@ -873,17 +909,34 @@ document.addEventListener('click', e => {
     case 'impAll': impVisible().forEach(it => { if (!it.added) it.sel = true; }); impRender(); break;
     case 'impNone': S.imp.items.forEach(it => { it.sel = false; }); impRender(); break;
     case 'impSave': impSave(); break;
+    case 'impToggle': {
+      if (e.target.closest('select, input, textarea')) break;
+      const it = impItem(b.dataset.yt);
+      if (it && !it.added) { it.sel = !it.sel; impRender(); }
+      break;
+    }
+    case 'impTagOpen': S.imp.tagOpen = S.imp.tagOpen === b.dataset.yt ? '' : b.dataset.yt; impRender(); break;
+    case 'impTagT': {
+      const it = impItem(b.dataset.yt);
+      if (it) { it.tags.has(v) ? it.tags.delete(v) : it.tags.add(v); it.sel = true; impRender(); }
+      break;
+    }
+    case 'impTagNew': impTagNew(b.dataset.yt); break;
   }
 });
 $('#impList').addEventListener('change', e => {
-  const t = e.target, I = S.imp;
-  if (t.dataset.imp) { const it = I.items.find(x => x.ytId === t.dataset.imp); if (it) it.sel = t.checked; impRender(); }
-  else if (t.dataset.impcat) { const it = I.items.find(x => x.ytId === t.dataset.impcat); if (it) { it.cat = t.value; if (!it.sel) { it.sel = true; impRender(); } } }
+  const t = e.target;
+  if (t.dataset.impcat) { const it = impItem(t.dataset.impcat); if (it) { it.cat = t.value; if (!it.sel) { it.sel = true; impRender(); } } }
+});
+$('#impList').addEventListener('keydown', e => {
+  if (e.target.id === 'impNewTag' && e.key === 'Enter') { e.preventDefault(); impTagNew(S.imp.tagOpen); }
 });
 ['#impHideGame', '#impHideAdded'].forEach(s => $(s).addEventListener('change', impRender));
 $('#impQ').addEventListener('input', debounce(impRender, 200));
 $('#url').addEventListener('input', onUrlInput);
 $('#url').addEventListener('keydown', e => { if (e.key === 'Enter') addVideo(); });
+$('#newTag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTag('add'); } });
+$('#edNewTag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addTag('edit'); } });
 $('#q').addEventListener('input', debounce(e => { S.q = e.target.value; S.limit = PAGE; renderSide(); renderList(); }, 200));
 ['#cTitle', '#cAuthor', '#cViews'].forEach(s => $(s).addEventListener('input', drawCard));
 $('#cSize').addEventListener('input', e => { $('#cSizeV').textContent = e.target.value + 'px'; drawCard(); });
