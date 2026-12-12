@@ -134,6 +134,18 @@ canvas{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;
 #toasts{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:99;pointer-events:none}
 .toast{pointer-events:auto;background:#2c2c30;border-radius:14px;padding:11px 16px;font-size:14px;display:flex;gap:14px;align-items:center;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast button{color:#fff;font-weight:700}
+textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transparent;background:var(--fill);color:#fff;font:inherit;font-size:14px;outline:none;resize:vertical}
+#importModal .mbox{max-width:680px}
+.imp-opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;font-size:13px;color:var(--t2)}
+.imp-opts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.imp-list{display:flex;flex-direction:column;gap:8px}
+.imp-it{display:grid;grid-template-columns:20px 104px 1fr;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--fill);cursor:pointer}
+.imp-it.sel{box-shadow:inset 0 0 0 2px var(--ac)}
+.imp-it img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000;display:block}
+.imp-it .t{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.imp-it .s{font-size:12px;color:var(--t3);margin-top:3px}
+.imp-it select{margin-top:6px;background:var(--fill2);color:var(--t1);border:0;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px}
+.badge{font-size:11px;padding:1px 6px;border-radius:6px;background:#3a2a10;color:#ffb340;margin-left:6px}
 #gate{max-width:360px;margin:18vh auto 0;padding:0 18px}
 #gate p{color:var(--t3);font-size:14px}
 #gate h1{margin-bottom:8px}
@@ -193,6 +205,7 @@ canvas{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;
         <span class="lab">一句話情境備註（可留空）</span>
         <input type="text" id="note" placeholder="例如：適合丟給還在內耗的朋友">
         <button class="btn pri" id="addBtn" data-act="add">存入並複製連結</button>
+        <button class="btn ghost" data-act="impOpen" style="width:100%;margin-top:10px;padding:12px">批次匯入舊影片</button>
       </div>
       <div class="stats">
         <div class="stat"><small>已收錄影片</small><b id="nVideos">0</b></div>
@@ -255,6 +268,30 @@ canvas{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;
   </div>
 </div>
 
+<div class="modal" id="importModal" hidden>
+  <div class="mbox" role="dialog" aria-label="批次匯入">
+    <div class="mhead"><span>批次匯入舊影片</span><button class="btn ghost" data-act="impClose" aria-label="關閉">✕</button></div>
+    <div class="seg bgseg" id="impSrc"><button data-act="impSrc" data-s="liked" class="on">按讚的影片</button><button data-act="impSrc" data-s="list">播放清單／頻道</button><button data-act="impSrc" data-s="ids">貼上網址</button></div>
+    <div id="impInList" hidden><input type="text" id="impUrl" placeholder="貼上播放清單或頻道網址，例如 youtube.com/@頻道名稱"></div>
+    <div id="impInIds" hidden><textarea id="impIds" rows="4" placeholder="一次貼上多個 YouTube 網址，換行或空白分開都可以"></textarea></div>
+    <button class="btn pri" data-act="impLoad" id="impLoadBtn" style="width:100%;margin-top:10px;padding:12px">讀取影片</button>
+    <div class="imp-opts">
+      <label><input type="checkbox" id="impHideGame" checked> 隱藏遊戲類</label>
+      <label><input type="checkbox" id="impHideAdded" checked> 隱藏已收錄</label>
+      <input type="text" id="impQ" placeholder="篩選標題或頻道" style="flex:1;min-width:140px;padding:8px 12px">
+    </div>
+    <div class="imp-opts" style="margin-top:0">
+      <button class="lk" data-act="impAll">全選目前顯示的</button><button class="lk" data-act="impNone">全部取消</button>
+      <span id="impCount" style="margin-left:auto"></span>
+    </div>
+    <span class="lab" style="margin-top:4px">匯入時一併加上的標籤（逗號分隔，可留空）</span>
+    <input type="text" id="impTags" value="舊推薦">
+    <div class="imp-list" id="impList" style="margin-top:12px"></div>
+    <div style="text-align:center;margin-top:10px"><button class="btn" data-act="impMore" id="impMore" hidden>再讀 50 部</button></div>
+    <div class="mact sticky"><button class="btn pri" data-act="impSave" id="impSave" disabled>匯入已選影片</button></div>
+  </div>
+</div>
+
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -263,7 +300,7 @@ canvas{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZ94DY5KOg6KJrYzZscnyziDxcUdaVPDrQkzJvs3-_HtC_Od-aQQglkw1qn3Y_5pFJ/exec';
 const SHARE_BASE = 'https://yt-link-weld.vercel.app/';
 // 主分類以後端（Code.gs 的 MAIN_CATEGORIES）為準；這裡只是第一次載入前的預設值
-let CATS = ['關係與心理學', '命理與能量', '人際與溝通', '設計與靈感', '生活與思維', '娛樂與其他'];
+let CATS = ['心理與情緒', '關係與家庭', '覺察與成長', '身體與健康', '能量與靈性', '命理與工具'];
 const DEMO = new URLSearchParams(location.search).has('demo');
 const PAGE = 40;
 
@@ -277,6 +314,16 @@ function fmtTime(ms, sec) {
   if (!ms) return '';
   const d = new Date(ms);
   return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}` + (sec ? ':' + pad(d.getSeconds()) : '');
+}
+function shortDate(ms) { // 今年只顯示月/日，往年加上年份
+  if (!ms) return '';
+  const s = fmtTime(ms).slice(0, 10);
+  return new Date(ms).getFullYear() === new Date().getFullYear() ? s.slice(5) : s;
+}
+function fmtDur(sec) {
+  sec = Number(sec) || 0;
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return (h ? h + ':' + pad(m) : m) + ':' + pad(s);
 }
 function fmtViews(n) { n = Number(n) || 0; return n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, '') + '萬' : String(n); }
 function fmtAgo(ms) {
@@ -306,7 +353,8 @@ const S = {
   key: lsGet('key') || '', links: [], logs: new Map(), tags: [],
   cat: '全部', tag: '', q: '', sort: 'time', limit: PAGE, open: new Set(),
   addCat: lsGet('addCat') || CATS[0], addTags: new Set(lsGet('addTags') || []),
-  manage: false, pending: new Map(), edit: null, card: null
+  manage: false, pending: new Map(), edit: null, card: null,
+  imp: { src: 'liked', items: [], next: '', queue: [], loading: false, loaded: false, saving: false }
 };
 
 async function apiRaw(action, data, opt) {
@@ -374,7 +422,8 @@ function visible() {
     (S.cat === '全部' || l.category === S.cat) &&
     (!S.tag || l.tags.includes(S.tag)) &&
     (!q || `${l.title} ${l.note} ${l.category} ${l.author} ${l.tags.join(' ')}`.toLowerCase().includes(q)));
-  if (S.sort === 'clicks') a = a.slice().sort((x, y) => y.clicks - x.clicks);
+  a = a.slice().sort((x, y) => y.createdAt - x.createdAt); // 依分享（收錄）時間，新的在前
+  if (S.sort === 'clicks') a.sort((x, y) => y.clicks - x.clicks);
   return a;
 }
 function pill(label, on, act, data, extra) {
@@ -414,7 +463,7 @@ function card(l) {
   <div class="thw"><a class="th" href="${yt}" target="_blank" rel="noopener noreferrer" title="直接看原片（不計入點擊）"><img loading="lazy" alt="" src="https://img.youtube.com/vi/${esc(l.ytId)}/mqdefault.jpg"></a>
     <button class="clk${l.clicks ? '' : ' zero'}" data-act="logs" aria-expanded="${open}">${l.clicks ? l.clicks + ' 次點擊' : '尚無點擊'}</button></div>
   <a class="ttl" href="${yt}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a>
-  <div class="m">${esc(l.author || '')}${l.author ? ' <i>· ' : '<i>'}${esc(fmtTime(l.createdAt).slice(5, 10))}</i></div>
+  <div class="m">${esc(l.author || '')}${l.author ? ' <i>· ' : '<i>'}${esc(shortDate(l.createdAt))}</i></div>
   <div class="tg"><b>${esc(l.category)}</b>${l.tags.map(t => `#${esc(t)}`).join(' ')}</div>
   ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
   <div class="row"><button class="btn main" data-act="story">限動圖</button><button class="btn" data-act="copy">複製連結</button>
@@ -543,6 +592,116 @@ async function deleteLog(id, logId) {
   const l = S.links.find(x => x.id === id); if (l) l.clicks = Math.max(0, l.clicks - 1);
   renderAll();
   try { await api('deleteLog', { logId }); } catch (e) { toast('刪除明細失敗'); load(true); }
+}
+
+/* ====== 批次匯入 ====== */
+// 建議分類：先看同頻道已收錄的影片多半放哪類，沒有就用標題關鍵字猜（只是預設值，匯入前可改）
+const CAT_RULES = [
+  ['命理與工具', /算命|命理|命盤|生命靈數|靈數|水晶|塔羅|占星|星座|星盤|紫微|八字|人類圖|易經|風水|神諭卡/],
+  ['能量與靈性', /能量|脈輪|靈性|靈魂|宇宙|冥想|靜心|結界|高我|瀕死|通靈|動物溝通|吸引力|顯化|頻率|業力|前世|天使|療癒|頌缽|身心靈/],
+  ['關係與家庭', /關係|伴侶|感情|愛情|原生家庭|父母|家庭|婚姻|分手|親密|人際|戀愛|另一半|長女|媽媽|爸爸/],
+  ['身體與健康', /健康|癌|飲食|睡眠|醫師|醫生|營養|身體|運動|瑜伽|疾病|中醫|斷食|腸道|荷爾蒙/],
+  ['心理與情緒', /心理|情緒|焦慮|內耗|憂鬱|創傷|討好|羞愧|人格|壓力|自卑|恐慌|ADHD/i],
+  ['覺察與成長', /覺察|成長|配得|自我|思維|人生|習慣|反思|改變|勇氣|意義/]
+];
+const TAG_RULES = [['冥想靜心', /冥想|靜心|引導|頌缽|呼吸練習|meditation/i], ['健康', /健康|飲食|睡眠|營養|疾病|癌/]];
+function suggestCat(it) {
+  const same = S.links.filter(l => l.channelId && l.channelId === it.channelId);
+  if (same.length) {
+    const c = {};
+    same.forEach(l => { c[l.category] = (c[l.category] || 0) + 1; });
+    const best = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    if (CATS.includes(best)) return best;
+  }
+  const s = `${it.title} ${it.author}`;
+  const r = CAT_RULES.find(([c, re]) => CATS.includes(c) && re.test(s));
+  return r ? r[0] : '未分類';
+}
+function impSetSrc(s) {
+  S.imp.src = s;
+  document.querySelectorAll('[data-act=impSrc]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  $('#impInList').hidden = s !== 'list';
+  $('#impInIds').hidden = s !== 'ids';
+}
+async function impLoad(more) {
+  const I = S.imp;
+  if (I.loading) return;
+  const body = { source: I.src };
+  if (!more) {
+    if (I.src === 'list') { body.url = $('#impUrl').value.trim(); if (!body.url) return toast('請貼上播放清單或頻道網址'); I.url = body.url; }
+    if (I.src === 'ids') {
+      const ids = [...new Set((($('#impIds').value.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)[A-Za-z0-9_-]{11}/g)) || []).map(x => x.slice(-11)))];
+      if (!ids.length) return toast('沒有找到 YouTube 網址');
+      I.queue = ids;
+    }
+    I.items = []; I.next = '';
+  } else if (I.src === 'list') body.url = I.url;
+  if (I.src === 'ids') body.ids = I.queue.splice(0, 50);
+  else if (more) body.pageToken = I.next;
+  I.loading = true; impRender();
+  try {
+    const r = await api('importCandidates', body);
+    if (r.status !== 'ok') throw new Error(r.message || r.status);
+    const have = new Set(S.links.map(l => l.ytId)), seen = new Set(I.items.map(x => x.ytId));
+    r.items.forEach(it => {
+      if (seen.has(it.ytId)) return;
+      seen.add(it.ytId);
+      it.added = have.has(it.ytId);
+      it.cat = suggestCat(it);
+      it.sugTags = TAG_RULES.filter(([, re]) => re.test(it.title)).map(x => x[0]);
+      it.sel = false;
+      I.items.push(it);
+    });
+    I.next = I.src === 'ids' ? (I.queue.length ? 'q' : '') : (r.next || '');
+    I.loaded = true;
+    if (r.missing) toast(`有 ${r.missing} 部影片已刪除或設為私人，已略過`);
+  } catch (e) {
+    if (e.message !== 'unauthorized') toast('讀取失敗：' + e.message, null, null, 6000);
+  }
+  I.loading = false; impRender();
+}
+function impVisible() {
+  const q = $('#impQ').value.trim().toLowerCase(), hg = $('#impHideGame').checked, ha = $('#impHideAdded').checked;
+  return S.imp.items.filter(it => !(hg && it.ytCat === '20') && !(ha && it.added) && (!q || `${it.title} ${it.author}`.toLowerCase().includes(q)));
+}
+function impRender() {
+  const I = S.imp, vis = impVisible(), nSel = I.items.filter(x => x.sel).length;
+  $('#impLoadBtn').textContent = I.loading ? '讀取中…' : (I.loaded ? '重新讀取' : '讀取影片');
+  $('#impLoadBtn').disabled = I.loading;
+  $('#impMore').hidden = !I.next || I.loading;
+  $('#impMore').textContent = I.src === 'ids' ? `繼續讀取（還有 ${I.queue.length} 部）` : '再讀 50 部';
+  $('#impCount').textContent = I.items.length ? `顯示 ${vis.length} / 已讀 ${I.items.length} 部・已選 ${nSel}` : '';
+  $('#impSave').disabled = !nSel || I.saving;
+  $('#impSave').textContent = I.saving ? '匯入中…' : `匯入已選影片（${nSel}）`;
+  const opts = c => [...CATS, '未分類'].map(x => `<option${x === c ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  $('#impList').innerHTML = vis.map(it => `<label class="imp-it${it.sel ? ' sel' : ''}">
+    <input type="checkbox" data-imp="${esc(it.ytId)}"${it.sel ? ' checked' : ''}${it.added ? ' disabled' : ''}>
+    <img loading="lazy" alt="" src="https://img.youtube.com/vi/${esc(it.ytId)}/mqdefault.jpg">
+    <div><div class="t">${esc(it.title)}</div>
+      <div class="s">${esc(it.author)} · ${fmtDur(it.dur)} · ${it.addedAt ? '按讚於 ' + esc(fmtTime(it.addedAt).slice(0, 10)) : '發布於 ' + esc(fmtTime(it.publishedAt).slice(0, 10))}${it.ytCat === '20' ? '<span class="badge">遊戲</span>' : ''}${it.added ? '<span class="badge">已收錄</span>' : ''}${it.sugTags.map(t => ' #' + esc(t)).join('')}</div>
+      ${it.added ? '' : `<select data-impcat="${esc(it.ytId)}" aria-label="分類">${opts(it.cat)}</select>`}</div></label>`).join('')
+    || `<div class="empty">${I.loading ? '讀取中…' : I.loaded ? (I.items.length ? '目前的篩選把影片都藏起來了' : '沒有影片') : '選好來源後按「讀取影片」'}</div>`;
+}
+async function impSave() {
+  const I = S.imp, sel = I.items.filter(x => x.sel && !x.added);
+  if (!sel.length || I.saving) return;
+  const extra = $('#impTags').value.split(/[,，\s]+/).map(t => t.replace(/^#/, '').trim()).filter(Boolean);
+  I.saving = true; impRender();
+  let added = 0, skipped = 0;
+  try {
+    for (let i = 0; i < sel.length; i += 100) {
+      const chunk = sel.slice(i, i + 100);
+      const r = await api('bulkAdd', { items: chunk.map(it => ({ ytId: it.ytId, category: it.cat, tags: [...new Set([...it.sugTags, ...extra])], note: '', when: it.addedAt || it.publishedAt || 0 })) });
+      (r.added || []).forEach(l => { S.links.push(l); l.tags.forEach(t => { if (!S.tags.includes(t)) S.tags.push(t); }); });
+      added += (r.added || []).length; skipped += r.skipped || 0;
+      const have = new Set(S.links.map(l => l.ytId));
+      I.items.forEach(x => { if (have.has(x.ytId)) { x.added = true; x.sel = false; } });
+    }
+    toast(`已匯入 ${added} 部` + (skipped ? `，略過 ${skipped} 部（重複或已失效）` : ''));
+  } catch (e) {
+    if (e.message !== 'unauthorized') toast('匯入失敗：' + e.message + (added ? `（前 ${added} 部已存入）` : ''), null, null, 6000);
+  }
+  I.saving = false; renderAll(); impRender();
 }
 
 /* ====== 限動圖 ====== */
@@ -706,8 +865,23 @@ document.addEventListener('click', e => {
     case 'pickAvatar': $('#avatarFile').click(); break;
     case 'dlCard': dlCard(); break;
     case 'shareCard': shareCard(); break;
+    case 'impOpen': $('#importModal').hidden = false; impRender(); break;
+    case 'impClose': $('#importModal').hidden = true; break;
+    case 'impSrc': impSetSrc(b.dataset.s); break;
+    case 'impLoad': impLoad(false); break;
+    case 'impMore': impLoad(true); break;
+    case 'impAll': impVisible().forEach(it => { if (!it.added) it.sel = true; }); impRender(); break;
+    case 'impNone': S.imp.items.forEach(it => { it.sel = false; }); impRender(); break;
+    case 'impSave': impSave(); break;
   }
 });
+$('#impList').addEventListener('change', e => {
+  const t = e.target, I = S.imp;
+  if (t.dataset.imp) { const it = I.items.find(x => x.ytId === t.dataset.imp); if (it) it.sel = t.checked; impRender(); }
+  else if (t.dataset.impcat) { const it = I.items.find(x => x.ytId === t.dataset.impcat); if (it) { it.cat = t.value; if (!it.sel) { it.sel = true; impRender(); } } }
+});
+['#impHideGame', '#impHideAdded'].forEach(s => $(s).addEventListener('change', impRender));
+$('#impQ').addEventListener('input', debounce(impRender, 200));
 $('#url').addEventListener('input', onUrlInput);
 $('#url').addEventListener('keydown', e => { if (e.key === 'Enter') addVideo(); });
 $('#q').addEventListener('input', debounce(e => { S.q = e.target.value; S.limit = PAGE; renderSide(); renderList(); }, 200));
@@ -719,16 +893,16 @@ $('#avatarFile').addEventListener('change', e => {
   r.onload = ev => { const im = new Image(); im.onload = () => { cur.avatar = im; if (S.card === cur) drawCard(); }; im.src = ev.target.result; };
   r.readAsDataURL(f);
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') { $('#editModal').hidden = true; if (!$('#cardModal').hidden) { $('#cardModal').hidden = true; S.card = null; } } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('#editModal').hidden = true; $('#importModal').hidden = true; if (!$('#cardModal').hidden) { $('#cardModal').hidden = true; S.card = null; } } });
 
 /* ====== 示範模式（?demo=1，不連線，資料只在記憶體） ====== */
 const demo = DEMO ? (() => {
   const now = Date.now();
   const mk = (id, yt, title, cat, tags, note, clicks, author, views, ago) => ({ id, ytId: yt, title, url: '', createdAt: now - ago * 3600e3, clicks, category: cat, tags, note, author, channelId: '', views, publishedAt: now - ago * 86400e3 * 30 });
   const links = [
-    mk('k7m2xp', 'dQw4w9WgXcQ', 'Rick Astley - Never Gonna Give You Up (Official Video) "含引號" <b>測試</b>', '娛樂與其他', ['搞笑必看'], '適合丟給想放鬆的朋友', 3, 'Rick Astley', 1500000000, 2),
-    mk('p3n8vq', 'jNQXAC9IVRw', '什麼是「課題分離」？阿德勒心理學的核心概念，讓你不再被別人的情緒綁架', '關係與心理學', ['課題分離', '內耗'], '剛分手還在內耗的朋友', 5, '示範頻道', 46000, 50),
-    mk('t5w9ab', '9bZkp7q19f0', '算命準嗎？一次講清楚命理與能量的差別（含實測）', '命理與能量', ['算命與運勢'], '', 0, '命理頻道', 8200, 200)
+    mk('k7m2xp', 'dQw4w9WgXcQ', 'Rick Astley - Never Gonna Give You Up (Official Video) "含引號" <b>測試</b>', '覺察與成長', ['搞笑必看'], '適合丟給想放鬆的朋友', 3, 'Rick Astley', 1500000000, 2),
+    mk('p3n8vq', 'jNQXAC9IVRw', '什麼是「課題分離」？阿德勒心理學的核心概念，讓你不再被別人的情緒綁架', '心理與情緒', ['課題分離', '內耗'], '剛分手還在內耗的朋友', 5, '示範頻道', 46000, 50),
+    mk('t5w9ab', '9bZkp7q19f0', '算命準嗎？一次講清楚命理與能量的差別（含實測）', '命理與工具', ['算命與運勢'], '', 0, '命理頻道', 8200, 200)
   ];
   const logs = [['k7m2xp', now - 3600e3, 'iPhone (IG內建)', 'L1'], ['k7m2xp', now - 7200e3, 'Android 手機', 'L2'], ['k7m2xp', now - 9e6, '電腦', 'L3'], ['p3n8vq', now - 1e6, 'iPhone', 'L4']];
   return { links, logs, tags: ['感情觀', '內耗', '課題分離', '算命與運勢', '自我成長', '聊天話題', '搞笑必看'] };
@@ -736,7 +910,7 @@ const demo = DEMO ? (() => {
 async function demoApi(action, d) {
   await new Promise(r => setTimeout(r, 120));
   switch (action) {
-    case 'list': return { status: 'ok', categories: CATS, links: demo.links.map(l => ({ ...l, clicks: demo.logs.filter(g => g[0] === l.id).length })), logs: demo.logs, tags: demo.tags };
+    case 'list': return { status: 'ok', categories: ['心理與情緒', '關係與家庭', '覺察與成長', '身體與健康', '能量與靈性', '命理與工具'], links: demo.links.map(l => ({ ...l, clicks: demo.logs.filter(g => g[0] === l.id).length })), logs: demo.logs, tags: demo.tags };
     case 'add': {
       const ex = demo.links.find(l => l.ytId === d.ytId); if (ex) return { status: 'duplicate', existingId: ex.id };
       const l = { id: 'd' + Math.random().toString(36).slice(2, 7), ytId: d.ytId, title: '（示範）新影片 ' + d.ytId, url: '', createdAt: Date.now(), clicks: 0, category: d.category, tags: d.tags, note: d.note, author: '示範', channelId: '', views: 1234, publishedAt: Date.now() - 864e5 };
@@ -748,6 +922,22 @@ async function demoApi(action, d) {
     case 'addTag': if (!demo.tags.includes(d.tag)) demo.tags.push(d.tag); return { status: 'ok' };
     case 'deleteTag': demo.tags = demo.tags.filter(t => t !== d.tag); demo.links.forEach(l => { l.tags = l.tags.filter(t => t !== d.tag); }); return { status: 'tag_removed' };
     case 'ytInfo': return { status: 'ok', author: '示範頻道', views: 46000, publishedAt: Date.now() - 864e5 * 900, avatar: '' };
+    case 'importCandidates': {
+      const y = 864e5 * 365, t = Date.now();
+      const pool = [
+        { ytId: 'jNQXAC9IVRw', title: '什麼是「課題分離」？（已收錄的示範）', author: '示範頻道', ytCat: '22', dur: 1260, addedAt: t - y },
+        { ytId: 'M7lc1UVf-VE', title: '10 分鐘睡前冥想引導｜放下今天的焦慮', author: '靜心頻道', ytCat: '22', dur: 640, addedAt: t - 2 * y },
+        { ytId: 'ScMzIvxBSi4', title: '原生家庭的傷，要怎麼好好跟父母說？', author: '周慕姿放心說', ytCat: '22', dur: 1980, addedAt: t - 3 * y },
+        { ytId: 'aqz-KE-bpKQ', title: '這關卡我打了 8 小時！最難 Boss 終於破了', author: '遊戲實況台', ytCat: '20', dur: 3605, addedAt: t - y / 2 },
+        { ytId: 'kJQP7kiw5Fk', title: '生命靈數 7 號人的天賦與課題', author: '神仙補習班', ytCat: '24', dur: 2400, addedAt: t - 1.5 * y }
+      ];
+      return { status: 'ok', items: pool.map(p => ({ channelId: '', publishedAt: p.addedAt - 864e5 * 10, views: 1000, ...p })), next: '', missing: 0 };
+    }
+    case 'bulkAdd': {
+      const added = d.items.filter(it => !demo.links.some(l => l.ytId === it.ytId)).map(it => ({ id: 'b' + Math.random().toString(36).slice(2, 7), ytId: it.ytId, title: '（示範匯入）' + it.ytId, url: '', createdAt: it.when || Date.now(), clicks: 0, category: it.category, tags: it.tags, note: '', author: '示範', channelId: '', views: 0, publishedAt: it.when || 0 }));
+      demo.links.push(...added);
+      return { status: 'ok', added, skipped: d.items.length - added.length };
+    }
   }
   return { status: 'bad_action' };
 }
