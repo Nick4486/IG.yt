@@ -262,7 +262,8 @@ canvas{max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:14px;
 /* ====== 設定 ====== */
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbxZ94DY5KOg6KJrYzZscnyziDxcUdaVPDrQkzJvs3-_HtC_Od-aQQglkw1qn3Y_5pFJ/exec';
 const SHARE_BASE = 'https://yt-link-weld.vercel.app/';
-const CATS = ['關係與心理', '命理與能量', '人際與溝通', '設計與靈感', '生活與思維', '娛樂與其他'];
+// 主分類以後端（Code.gs 的 MAIN_CATEGORIES）為準；這裡只是第一次載入前的預設值
+let CATS = ['關係與心理學', '命理與能量', '人際與溝通', '設計與靈感', '生活與思維', '娛樂與其他'];
 const DEMO = new URLSearchParams(location.search).has('demo');
 const PAGE = 40;
 
@@ -325,6 +326,8 @@ async function api(action, data, opt) {
 
 /* ====== 資料 ====== */
 function applyData(d) {
+  if (Array.isArray(d.categories) && d.categories.length) CATS = d.categories.map(String);
+  if (!CATS.includes(S.addCat)) S.addCat = CATS[0];
   S.links = d.links || [];
   S.tags = d.tags || [];
   S.logs = new Map();
@@ -342,7 +345,7 @@ async function load(manual) {
     const d = await api('list');
     applyData(d); renderAll();
     $('#sync').textContent = '';
-    lsSet('cache', { links: d.links, logs: d.logs.slice(0, 500), tags: d.tags });
+    lsSet('cache', { links: d.links, logs: d.logs.slice(0, 500), tags: d.tags, categories: d.categories });
   } catch (e) {
     $('#sync').textContent = '';
     if (e.message !== 'unauthorized') toast('讀取失敗：' + e.message, '重試', () => load(true), 6000);
@@ -382,7 +385,9 @@ function renderAll() { renderSide(); renderAdd(); renderList(); }
 function renderSide() {
   const cnt = { '全部': S.links.length };
   S.links.forEach(l => { cnt[l.category] = (cnt[l.category] || 0) + 1; });
-  const names = ['全部', ...CATS]; if (cnt['未分類']) names.push('未分類');
+  // 主分類 + 資料裡出現但不在主分類的（例如未分類、舊名稱），確保每部影片都篩得到
+  const names = ['全部', ...CATS];
+  Object.keys(cnt).forEach(c => { if (!names.includes(c)) names.push(c); });
   $('#cats').innerHTML = names.map(c => `<button class="${S.cat === c ? 'on' : ''}" data-act="cat" data-v="${esc(c)}"><span>${esc(c)}</span><span class="cnt">${cnt[c] || 0}</span></button>`).join('');
   const used = {};
   S.links.forEach(l => l.tags.forEach(t => { used[t] = (used[t] || 0) + 1; }));
@@ -722,7 +727,7 @@ const demo = DEMO ? (() => {
   const mk = (id, yt, title, cat, tags, note, clicks, author, views, ago) => ({ id, ytId: yt, title, url: '', createdAt: now - ago * 3600e3, clicks, category: cat, tags, note, author, channelId: '', views, publishedAt: now - ago * 86400e3 * 30 });
   const links = [
     mk('k7m2xp', 'dQw4w9WgXcQ', 'Rick Astley - Never Gonna Give You Up (Official Video) "含引號" <b>測試</b>', '娛樂與其他', ['搞笑必看'], '適合丟給想放鬆的朋友', 3, 'Rick Astley', 1500000000, 2),
-    mk('p3n8vq', 'jNQXAC9IVRw', '什麼是「課題分離」？阿德勒心理學的核心概念，讓你不再被別人的情緒綁架', '關係與心理', ['課題分離', '內耗'], '剛分手還在內耗的朋友', 5, '示範頻道', 46000, 50),
+    mk('p3n8vq', 'jNQXAC9IVRw', '什麼是「課題分離」？阿德勒心理學的核心概念，讓你不再被別人的情緒綁架', '關係與心理學', ['課題分離', '內耗'], '剛分手還在內耗的朋友', 5, '示範頻道', 46000, 50),
     mk('t5w9ab', '9bZkp7q19f0', '算命準嗎？一次講清楚命理與能量的差別（含實測）', '命理與能量', ['算命與運勢'], '', 0, '命理頻道', 8200, 200)
   ];
   const logs = [['k7m2xp', now - 3600e3, 'iPhone (IG內建)', 'L1'], ['k7m2xp', now - 7200e3, 'Android 手機', 'L2'], ['k7m2xp', now - 9e6, '電腦', 'L3'], ['p3n8vq', now - 1e6, 'iPhone', 'L4']];
@@ -731,7 +736,7 @@ const demo = DEMO ? (() => {
 async function demoApi(action, d) {
   await new Promise(r => setTimeout(r, 120));
   switch (action) {
-    case 'list': return { status: 'ok', links: demo.links.map(l => ({ ...l, clicks: demo.logs.filter(g => g[0] === l.id).length })), logs: demo.logs, tags: demo.tags };
+    case 'list': return { status: 'ok', categories: CATS, links: demo.links.map(l => ({ ...l, clicks: demo.logs.filter(g => g[0] === l.id).length })), logs: demo.logs, tags: demo.tags };
     case 'add': {
       const ex = demo.links.find(l => l.ytId === d.ytId); if (ex) return { status: 'duplicate', existingId: ex.id };
       const l = { id: 'd' + Math.random().toString(36).slice(2, 7), ytId: d.ytId, title: '（示範）新影片 ' + d.ytId, url: '', createdAt: Date.now(), clicks: 0, category: d.category, tags: d.tags, note: d.note, author: '示範', channelId: '', views: 1234, publishedAt: Date.now() - 864e5 };
