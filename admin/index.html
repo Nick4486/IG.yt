@@ -211,6 +211,7 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
         <input type="text" id="note" placeholder="例如：適合丟給還在內耗的朋友">
         <button class="btn pri" id="addBtn" data-act="add">存入並複製連結</button>
         <button class="btn ghost" data-act="impOpen" style="width:100%;margin-top:10px;padding:12px">批次匯入舊影片</button>
+        <button class="lk" data-act="selfToggle" id="selfBtn" style="display:block;margin:12px auto 0"></button>
       </div>
       <div class="stats">
         <div class="stat"><small>已收錄影片</small><b id="nVideos">0</b></div>
@@ -386,7 +387,7 @@ function applyData(d) {
   S.logs = new Map();
   (d.logs || []).forEach(l => {
     const a = S.logs.get(l[0]) || [];
-    a.push({ ts: l[1], device: l[2], logId: l[3] });
+    a.push({ ts: l[1], device: l[2], logId: l[3], visitor: l[4] || '' });
     S.logs.set(l[0], a);
   });
 }
@@ -436,7 +437,16 @@ function pill(label, on, act, data, extra) {
 }
 function renderAll() { renderSide(); renderAdd(); renderList(); }
 
+// 「這台裝置不計入點擊」：在短連結同一個網域設 cookie，轉址時看到就不記錄
+const isSelf = () => /(?:^|;\s*)ytk_self=1(?:;|$)/.test(document.cookie);
+function setSelf(on) {
+  document.cookie = on ? 'ytk_self=1; path=/; max-age=157680000; SameSite=Lax; Secure' : 'ytk_self=; path=/; max-age=0; SameSite=Lax; Secure';
+  renderSelf();
+  toast(on ? '這台裝置（這個瀏覽器）點自己的連結不會再算點擊' : '已恢復：這台裝置的點擊會照常計算');
+}
+function renderSelf() { $('#selfBtn').textContent = isSelf() ? '✓ 這台裝置不計入點擊（按此取消）' : '這台裝置不計入點擊'; }
 function renderSide() {
+  renderSelf();
   const cnt = { '全部': S.links.length };
   S.links.forEach(l => { cnt[l.category] = (cnt[l.category] || 0) + 1; });
   // 主分類 + 資料裡出現但不在主分類的（例如未分類、舊名稱），確保每部影片都篩得到
@@ -476,7 +486,7 @@ function card(l) {
   ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
   <div class="row"><button class="btn main" data-act="story">限動圖</button><button class="btn" data-act="copy">複製連結</button>
     <details class="more"><summary aria-label="更多">···</summary><div class="menu"><button data-act="edit">編輯</button><button class="danger" data-act="del">刪除</button></div></details></div>
-  ${open ? `<div class="logs">${logs.length ? logs.map(g => `<div class="log"><span>${esc(fmtTime(g.ts, true))} · ${esc(g.device)}</span><button data-act="delLog" data-lid="${esc(g.logId)}" aria-label="刪除此筆">✕</button></div>`).join('') : '尚無點擊明細'}</div>` : ''}
+  ${open ? `<div class="logs">${logs.length ? logs.map(g => `<div class="log"><span>${esc(fmtTime(g.ts, true))} · ${esc(g.device)}${g.visitor ? ' · 訪客 ' + esc(g.visitor) : ''}</span><button data-act="delLog" data-lid="${esc(g.logId)}" aria-label="刪除此筆">✕</button></div>`).join('') : '尚無點擊明細'}</div>` : ''}
 </article>`;
 }
 
@@ -901,6 +911,7 @@ document.addEventListener('click', e => {
     case 'pickAvatar': $('#avatarFile').click(); break;
     case 'dlCard': dlCard(); break;
     case 'shareCard': shareCard(); break;
+    case 'selfToggle': setSelf(!isSelf()); break;
     case 'impOpen': $('#importModal').hidden = false; impRender(); break;
     case 'impClose': $('#importModal').hidden = true; break;
     case 'impSrc': impSetSrc(b.dataset.s); break;
@@ -957,7 +968,7 @@ const demo = DEMO ? (() => {
     mk('p3n8vq', 'jNQXAC9IVRw', '什麼是「課題分離」？阿德勒心理學的核心概念，讓你不再被別人的情緒綁架', '心理與情緒', ['課題分離', '內耗'], '剛分手還在內耗的朋友', 5, '示範頻道', 46000, 50),
     mk('t5w9ab', '9bZkp7q19f0', '算命準嗎？一次講清楚命理與能量的差別（含實測）', '命理與工具', ['算命與運勢'], '', 0, '命理頻道', 8200, 200)
   ];
-  const logs = [['k7m2xp', now - 3600e3, 'iPhone (IG內建)', 'L1'], ['k7m2xp', now - 7200e3, 'Android 手機', 'L2'], ['k7m2xp', now - 9e6, '電腦', 'L3'], ['p3n8vq', now - 1e6, 'iPhone', 'L4']];
+  const logs = [['k7m2xp', now - 3600e3, 'iPhone (IG內建)', 'L1', 'a1b2c3'], ['k7m2xp', now - 7200e3, 'Android 手機', 'L2'], ['k7m2xp', now - 9e6, '電腦', 'L3'], ['p3n8vq', now - 1e6, 'iPhone', 'L4']];
   return { links, logs, tags: ['感情觀', '內耗', '課題分離', '算命與運勢', '自我成長', '聊天話題', '搞笑必看'] };
 })() : null;
 async function demoApi(action, d) {
