@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eaf0ec">
+<title>影片分享庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--mist:#eaf0ec;--card:#fff;--ink:#14312a;--soft:#4f6a61;--line:#d3dfd8;--pine:#14473b;--honey:#f7c75f;--honey2:#e2a936;
+  --round:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--honey2);outline-offset:3px}
+h1,h2,.rd{font-family:var(--round);font-weight:400}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 72px}
+
+header{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:28px 0 22px}
+header .id{flex:1 1 260px;min-width:0}
+header .name{font-family:var(--round);font-size:28px;line-height:1.3;display:block}
+header p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.find{flex:0 1 340px;width:100%;position:relative}
+.find input{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 16px}
+.find input::placeholder{color:#6d857c}
+.find input:focus{outline:3px solid var(--honey);outline-offset:0;border-color:transparent}
+
+section{margin-top:40px}
+section>h2,.sec{font-size:22px;line-height:1.35;margin:0 0 16px}
+
+/* 常駐橫幅 */
+.banners{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.banner{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;background:var(--pine);color:#fff;border-radius:26px;padding:28px 24px 0;overflow:hidden}
+.banner .big{font-family:var(--round);font-size:clamp(40px,12vw,80px);line-height:1.08;color:var(--honey);word-break:break-word;display:block}
+.banner .ds{margin:10px 0 0;color:#d5e6df;display:block}
+.banner .go{display:inline-block;margin-top:18px;background:var(--honey);color:var(--ink);border-radius:12px;padding:9px 18px;font-weight:600}
+.fan{min-width:0;display:flex;gap:10px;align-items:flex-end}
+.fan img{flex:1 1 0;width:0;min-width:0;max-width:260px;aspect-ratio:16/10;object-fit:cover;border-radius:12px 12px 0 0;transition:transform .25s}
+.fan img:nth-child(2){aspect-ratio:16/13}
+.banner:hover .fan img{transform:translateY(-6px)}
+
+/* 資料夾 */
+.folders{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px}
+.folder{position:relative;display:block;padding-top:14px}
+.folder::before{content:"";position:absolute;left:0;top:0;width:46%;height:40px;background:var(--honey2);border-radius:14px 14px 0 0}
+.folder .back{position:relative;display:block;background:var(--honey2);border-radius:0 16px 18px 18px;padding:12px 10px 0}
+.folder .peek{display:flex;gap:6px;height:74px;align-items:flex-start}
+.folder .peek img{flex:1 1 0;width:0;min-width:0;max-width:60%;height:84px;object-fit:cover;border-radius:8px;transition:transform .25s}
+.folder .peek img:nth-child(1){transform:rotate(-2deg)}
+.folder .peek img:nth-child(2){transform:rotate(2deg) translateY(4px)}
+.folder:hover .peek img{transform:translateY(-7px)}
+.folder .front{position:relative;display:block;margin:0 -10px;background:var(--honey);border-radius:16px 16px 18px 18px;padding:14px 16px 15px;min-height:84px}
+.folder .front b{display:block;font-family:var(--round);font-weight:400;font-size:20px;line-height:1.3;word-break:break-word}
+.folder .front small{display:block;font-size:13px;color:#5b4310;margin-top:3px}
+
+/* 主題 */
+.cats{display:flex;flex-wrap:wrap;gap:10px}
+.cats a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.cats a:hover{border-color:var(--pine)}
+.cats small{color:var(--soft);margin-left:6px}
+
+/* 影片 */
+.grid{display:grid;grid-template-columns:1fr;gap:24px}
+.strip{display:flex;gap:14px;overflow-x:auto;margin:0 -18px;padding:0 18px 8px;scroll-snap-type:x mandatory;scroll-padding:0 18px}
+.strip .v{flex:0 0 78%;max-width:320px;scroll-snap-align:start}
+.v .th{display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#cbd9d1}
+.v .th img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.v a.go:hover .th img{transform:scale(1.03)}
+.v .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;line-height:1.45;margin-top:10px;word-break:break-word}
+.v .by{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.v .nt{margin:8px 0 0;background:#dfeae3;border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:14px;word-break:break-word}
+.v .tg{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:13px;color:var(--soft)}
+.v .tg a{padding:3px 0}
+.v .tg a:hover{color:var(--ink);text-decoration:underline}
+.more{display:block;margin:28px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 24px}
+.more:hover{border-color:var(--pine)}
+
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:15px;color:var(--soft);padding-top:6px}
+.crumb a{padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.pg h1{font-size:clamp(30px,8vw,44px);line-height:1.2;margin:8px 0 0;word-break:break-word}
+.pg>p{margin:6px 0 0;color:var(--soft)}
+.empty{padding:64px 0;text-align:center;color:var(--soft)}
+.empty b{display:block;font-family:var(--round);font-weight:400;font-size:24px;color:var(--ink);margin-bottom:4px}
+.empty button{margin-top:14px;text-decoration:underline;text-underline-offset:3px}
+
+@media(min-width:640px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:30px 20px}
+  .folders{grid-template-columns:repeat(3,1fr);gap:26px 20px}
+}
+@media(min-width:900px){
+  header{padding-top:40px}
+  header .name{font-size:34px}
+  .banner{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;padding:44px 44px 0;gap:36px}
+  .banner .tx{padding-bottom:44px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .folders{grid-template-columns:repeat(4,1fr)}
+  .folder .peek{height:92px}.folder .peek img{height:104px}
+  .strip{margin:0;padding:0 0 12px}
+  .strip .v{flex-basis:320px}
+  section{margin-top:52px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header id="head" hidden>
+    <a class="id" href="#/"><span class="name" id="siteName"></span><p id="siteIntro"></p></a>
+    <div class="find"><input type="search" id="q" placeholder="搜尋影片、頻道或標籤" aria-label="搜尋影片" enterkeyhint="search"></div>
+  </header>
+  <main id="main"><div class="empty">載入中…</div></main>
+</div>
+
+<script>
+'use strict';
+const PREVIEW = new URLSearchParams(location.search).has('preview') && parent !== window; // 管理面板的預覽視窗
+const PAGE = 24;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null, q = '', limit = PAGE, cur = '';
+const scrollAt = {};
+history.scrollRestoration = 'manual';
+
+/* ---------- 資料 ---------- */
+const zone = id => D.zones.find(z => z.id === id);
+const kids = id => D.zones.filter(z => z.parent === id);
+/** 這個專區（含底下分類）的所有影片 */
+function videosIn(id) {
+  const ids = new Set([id, ...kids(id).map(z => z.id)]);
+  return D.videos.filter(v => v.z.some(x => ids.has(x)));
+}
+const thumb = v => `https://i.ytimg.com/vi/${encodeURIComponent(v.ytId)}/mqdefault.jpg`;
+// 走短連結，後台才知道有人看；預覽時直接開 YouTube，不算點擊
+const watch = v => PREVIEW ? `https://www.youtube.com/watch?v=${encodeURIComponent(v.ytId)}` : `/?id=${encodeURIComponent(v.id)}&from=site`;
+
+/* ---------- 元件 ---------- */
+const video = v => `<article class="v"><a class="go" href="${watch(v)}" target="_blank" rel="noopener"><span class="th"><img loading="lazy" alt="" src="${thumb(v)}"></span><span class="t">${esc(v.title)}</span></a>
+  <span class="by">${esc(v.author)}</span>${v.note ? `<p class="nt">${esc(v.note)}</p>` : ''}
+  ${v.tags.length ? `<div class="tg">${v.tags.map(t => `<a href="#/t/${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>` : ''}</article>`;
+const folder = z => {
+  const vs = videosIn(z.id), n = kids(z.id).length;
+  return `<a class="folder" href="#/z/${esc(z.id)}"><span class="back"><span class="peek">${vs.slice(0, 2).map(v => `<img loading="lazy" alt="" src="${thumb(v)}">`).join('')}</span>
+    <span class="front"><b>${esc(z.name)}</b><small>${n ? n + ' 個分類，' : ''}${vs.length} 部影片</small></span></span></a>`;
+};
+const folders = zs => `<div class="folders">${zs.map(folder).join('')}</div>`;
+const banner = z => {
+  const vs = videosIn(z.id);
+  return `<a class="banner" href="#/z/${esc(z.id)}"><span class="tx"><span class="big">${esc(z.name)}</span>${z.desc ? `<span class="ds">${esc(z.desc)}</span>` : ''}<span class="go">看 ${vs.length} 部影片</span></span>
+    <span class="fan">${vs.slice(0, 3).map(v => `<img alt="" src="${thumb(v)}">`).join('')}</span></a>`;
+};
+const grid = vs => vs.length
+  ? `<div class="grid">${vs.slice(0, limit).map(video).join('')}</div>${vs.length > limit ? `<button class="more" id="more">再看 ${Math.min(PAGE, vs.length - limit)} 部</button>` : ''}`
+  : '';
+
+/* ---------- 頁面 ---------- */
+function home() {
+  const tops = D.zones.filter(z => !z.parent), pinned = tops.filter(z => z.pinned), rest = tops.filter(z => !z.pinned);
+  const best = D.videos.filter(v => v.top);
+  const n = {};
+  D.videos.forEach(v => { n[v.cat] = (n[v.cat] || 0) + 1; });
+  const cats = D.categories.filter(c => n[c]);
+  if (!D.videos.length) return '<div class="empty"><b>還沒有影片</b>過幾天再來看看。</div>';
+  return (pinned.length ? `<div class="banners">${pinned.map(banner).join('')}</div>` : '')
+    + (best.length ? `<section><h2>最推薦</h2><div class="strip" tabindex="0" role="group" aria-label="最推薦的影片">${best.map(video).join('')}</div></section>` : '')
+    + (rest.length ? `<section><h2>專區</h2>${folders(rest)}</section>` : '')
+    + (cats.length ? `<section><h2>依主題找</h2><div class="cats">${cats.map(c => `<a href="#/c/${encodeURIComponent(c)}">${esc(c)}<small>${n[c]}</small></a>`).join('')}</div></section>` : '')
+    + `<section><h2>最新分享</h2>${grid(D.videos)}</section>`;
+}
+function page(title, desc, crumbs, body) {
+  return `<div class="pg"><nav class="crumb" aria-label="位置"><a href="#/">首頁</a>${crumbs.map(z => `<span>›</span><a href="#/z/${esc(z.id)}">${esc(z.name)}</a>`).join('')}</nav>
+    <h1>${esc(title)}</h1>${desc ? `<p>${esc(desc)}</p>` : ''}</div>${body}`;
+}
+const missing = () => '<div class="empty"><b>找不到這一頁</b>可能已經移走了。<br><a href="#/" style="text-decoration:underline">回首頁</a></div>';
+function zonePage(id) {
+  const z = zone(id);
+  if (!z) return missing();
+  const sub = kids(id), own = D.videos.filter(v => v.z.includes(id));
+  return page(z.name, z.desc, z.parent ? [zone(z.parent)] : [],
+    (sub.length ? `<section>${folders(sub)}</section>` : '')
+    + (own.length ? `<section>${sub.length ? '<h2>其他影片</h2>' : ''}${grid(own)}</section>` : ''));
+}
+function found() {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const zName = v => v.z.map(id => { const z = zone(id); return z ? z.name : ''; }).join(' ');
+  const vs = D.videos.filter(v => { const s = `${v.title} ${v.author} ${v.cat} ${v.tags.join(' ')} ${v.note} ${zName(v)}`.toLowerCase(); return words.every(w => s.includes(w)); });
+  return vs.length ? `<section style="margin-top:16px"><h2>找到 ${vs.length} 部</h2>${grid(vs)}</section>`
+    : `<div class="empty"><b>沒有找到「${esc(q)}」</b>換個短一點的詞試試。<br><button id="clear">清除搜尋</button></div>`;
+}
+function render() {
+  if (!D) return;
+  let html, title = '';
+  const m = location.hash.match(/^#\/([zct])\/(.+)$/);
+  let val = '';
+  try { val = m ? decodeURIComponent(m[2]) : ''; } catch (e) { /* 網址壞掉就當找不到 */ }
+  if (q) html = found();
+  else if (!m) html = home();
+  else if (m[1] === 'z') { html = zonePage(val); title = (zone(val) || {}).name; }
+  else {
+    const vs = D.videos.filter(v => m[1] === 'c' ? v.cat === val : v.tags.includes(val));
+    title = (m[1] === 't' ? '#' : '') + val;
+    html = vs.length ? page(title, `${vs.length} 部影片`, [], `<section>${grid(vs)}</section>`) : missing();
+  }
+  document.title = title ? `${title}｜${D.title}` : D.title;
+  $('#main').innerHTML = html;
+}
+function show(d) {
+  if (!d || d.status !== 'ok') {
+    $('#main').innerHTML = d && d.status === 'closed'
+      ? '<div class="empty"><b>還在整理中</b>影片庫很快就會開放。</div>'
+      : '<div class="empty"><b>暫時讀不到影片</b>請稍後再試。<br><button id="retry">重新載入</button></div>';
+    return;
+  }
+  D = d;
+  $('#siteName').textContent = d.title;
+  $('#siteIntro').textContent = d.intro;
+  $('#head').hidden = false;
+  render();
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (a) {
+    delete scrollAt[a.getAttribute('href')]; // 點連結進去從頂端開始；按上一頁才回到原位置
+    if (q) { q = ''; $('#q').value = ''; if (a.getAttribute('href') === (location.hash || '#/')) { limit = PAGE; render(); scrollTo(0, 0); } }
+  }
+  if (e.target.id === 'more') { limit += PAGE; render(); }
+  if (e.target.id === 'clear') { q = ''; $('#q').value = ''; render(); $('#q').focus(); }
+  if (e.target.id === 'retry') location.reload();
+});
+addEventListener('hashchange', () => {
+  const to = location.hash || '#/', back = scrollAt[to];
+  cur = to; q = ''; $('#q').value = '';
+  limit = back ? back.limit : PAGE;
+  render(); scrollTo(0, back ? back.y : 0);
+});
+addEventListener('scroll', () => { if (!q) scrollAt[cur] = { y: scrollY, limit }; }, { passive: true });
+$('#q').addEventListener('input', e => { q = e.target.value.trim(); limit = PAGE; render(); scrollTo(0, 0); });
+
+cur = location.hash || '#/';
+if (PREVIEW) {
+  addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && e.data && e.data.type === 'site') show(e.data.data); });
+  parent.postMessage({ type: 'site-ready' }, location.origin);
+} else {
+  fetch('/api/site').then(r => r.json()).then(show).catch(() => show(null));
+}
+</script>
+</body>
+</html>
