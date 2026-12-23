@@ -12,7 +12,7 @@
     },
     {
       "source": "/",
-      "destination": "/api/go"
+      "destination": "/site/index.html"
     }
   ],
   "headers": [
@@ -23,6 +23,23 @@
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
         },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/site(.*)",
+      "headers": [
         {
           "key": "Referrer-Policy",
           "value": "no-referrer"
