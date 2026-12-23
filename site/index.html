@@ -2,117 +2,157 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#101917">
+<meta name="theme-color" content="#0c0c0d">
+<meta property="og:title" content="影片分享庫">
 <title>影片分享庫</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
-:root{--bg:#101917;--card:#1a2623;--card2:#23322e;--ink:#edf3f0;--soft:#9bada6;--line:#26352f;--honey:#f0c05a;
-  --round:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;color-scheme:dark}
+/* 配色與管理後台相同 */
+:root{--bg:#0c0c0d;--fill:#1e1e20;--fill2:#2a2a2d;--line:#232326;--t1:#fafafa;--t2:#b4b4ba;--t3:#8f8f97;--ac:#ff3b5c;--ban:#d92546;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 img{display:block}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--honey);outline-offset:3px}
-h1,h2{font-family:var(--round);font-weight:400;margin:0}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px 56px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+h1,h2{margin:0;font-weight:700}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
 
-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:16px 0 12px}
-header .name{font-family:var(--round);font-size:20px;line-height:1.3;display:block}
-header p{margin:0;color:var(--soft);font-size:13px}
-.find{position:relative}
-.find input{width:112px;font:inherit;font-size:16px;color:inherit;background:var(--card);border:1px solid transparent;border-radius:12px;padding:8px 12px;transition:width .2s}
-.find input::placeholder{color:var(--soft);font-size:14px}
-.find input:focus{outline:0;border-color:var(--honey)}
-header:focus-within,header.on{grid-template-columns:minmax(0,1fr)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:14px 0 8px}
+header .name{font-size:19px;font-weight:700;line-height:1.3;display:block}
+header p{margin:0;color:var(--t3);font-size:13px}
+.find input{width:112px;font:inherit;font-size:16px;color:inherit;background:var(--fill);border:1px solid transparent;border-radius:12px;padding:8px 12px}
+.find input::placeholder{color:var(--t3);font-size:14px}
+.find input:focus{outline:0;border-color:var(--ac)}
+header:focus-within:has(input:focus),header.on{grid-template-columns:minmax(0,1fr)}
 header:has(input:focus) .id,header.on .id{display:none}
 header:has(input:focus) input,header.on input{width:100%}
 
-/* 主題：一列就好，左右滑 */
-.cats{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:2px 16px;scrollbar-width:none}
-.cats::-webkit-scrollbar{display:none}
-.cats a{flex:none;font-size:14px;color:var(--soft);background:var(--card);border-radius:10px;padding:7px 12px}
-.cats a:hover,.cats a.on{color:var(--ink);background:var(--card2)}
+/* 一直貼在畫面上方：首頁是分類，內頁是返回 */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.scr{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.scr>*{flex:none}
+.chip{font-size:14px;color:var(--t2);background:var(--fill);border-radius:10px;padding:7px 12px;white-space:nowrap}
+.chip:hover{background:var(--fill2)}
+.chip.on{background:var(--t1);color:#111;font-weight:600}
+.chip small{font-size:12px;color:var(--t3);margin-left:5px}
+.chip.on small{color:#555}
+.tags{margin-bottom:12px}
+.tags .chip{font-size:13px;background:none;border:1px solid #37373c;padding:5px 10px}
+.tags .chip.on{background:var(--ac);border-color:var(--ac);color:#111}
+.tags .chip.on small{color:#111}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.back{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;padding:8px 14px 8px 10px;background:var(--fill);border-radius:10px}
+.back::before{content:"";width:8px;height:8px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg);margin:0 2px 0 4px}
+.back:hover{background:var(--fill2)}
+.nav .sh{font-size:14px;color:var(--t2);padding:8px 0}
 
-/* 常駐橫幅：整頁唯一的重點 */
-.banners{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.banner{display:grid;grid-template-columns:minmax(0,1fr) 118px;align-items:center;gap:14px;background:var(--honey);color:#2a1f05;border-radius:18px;padding:16px 16px 16px 18px}
-.banner .big{font-family:var(--round);font-size:28px;line-height:1.2;display:block;word-break:break-word}
-.banner .ds{display:block;font-size:14px;line-height:1.4;margin-top:3px}
-.banner .go{display:block;font-size:14px;font-weight:600;margin-top:8px}
+/* 常駐橫幅：整頁唯一的大色塊 */
+.banner{display:grid;grid-template-columns:minmax(0,1fr) 118px;align-items:center;gap:14px;background:var(--ban);color:#fff;border-radius:16px;padding:14px 14px 14px 18px;margin-top:14px}
+.banner .big{font-size:25px;font-weight:800;line-height:1.25;display:block;word-break:break-word}
+.banner .ds{display:block;font-size:14px;line-height:1.4;margin-top:2px}
+.banner .go{display:block;font-size:14px;font-weight:600;margin-top:6px}
 .banner img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px}
 
-section{margin-top:28px}
-.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
-.hd h2{font-size:18px;line-height:1.4}
-.hd a{font-size:14px;color:var(--soft);padding:4px 0}
-.hd a:hover{color:var(--ink)}
+section{margin-top:26px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.hd h2{font-size:17px;line-height:1.4}
+.hd h2 small{font-size:13px;font-weight:400;color:var(--t3);margin-left:6px}
+.hd a{font-size:14px;font-weight:600;background:var(--fill);border-radius:10px;padding:6px 12px}
+.hd a:hover{background:var(--fill2)}
 
-/* 資料夾 */
-.folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.folder{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px}
-.folder:only-child{grid-column:1/-1}
-.folder:hover{background:var(--card2)}
-.folder i{position:relative;display:block;width:30px;height:21px;margin-top:4px;background:var(--honey);border-radius:2px 4px 4px 4px}
-.folder i::before{content:"";position:absolute;left:0;top:-4px;width:14px;height:6px;background:var(--honey);border-radius:3px 3px 0 0}
-.folder b{display:block;font-weight:600;font-size:15px;line-height:1.35;word-break:break-word}
-.folder small{display:block;font-size:13px;color:var(--soft)}
+/* 專區：資料夾名稱，底下的分類可以直接點 */
+.zones{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.zone{background:#151517;border-radius:14px;padding:12px 14px}
+.zone>a{display:flex;align-items:center;gap:12px;padding:2px 0}
+.zone>a::after{content:"";width:8px;height:8px;border:solid var(--t3);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:auto}
+.zone i{position:relative;flex:none;width:28px;height:19px;margin-top:4px;background:#7d7d87;border-radius:2px 4px 4px 4px}
+.zone i::before{content:"";position:absolute;left:0;top:-4px;width:13px;height:6px;background:#7d7d87;border-radius:3px 3px 0 0}
+.zone b{font-size:15px;font-weight:600}
+.zone small{font-size:13px;color:var(--t3)}
+.zone .sub{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
-/* 影片：手機是左圖右字的列，寬螢幕是卡片 */
+/* 影片：手機是左圖右字，寬螢幕是卡片 */
 .list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.v{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
-.v .th{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--card)}
+.v{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:start}
+.v>a{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:start}
+.v .th{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--fill)}
 .v .th img{width:100%;height:100%;object-fit:cover}
 .v .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.4;font-weight:500;word-break:break-word}
-.v:hover .t{color:var(--honey)}
-.v .by{display:block;font-size:13px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v .nt{display:block;font-size:13px;line-height:1.4;color:#cbd8d2;margin-top:4px;word-break:break-word}
-.strip{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
-.strip::-webkit-scrollbar{display:none}
-.strip .v{flex:0 0 188px;display:block;scroll-snap-align:start}
+.v .by{display:block;font-size:13px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v .nt{display:block;font-size:13px;line-height:1.4;color:var(--t2);margin-top:3px;word-break:break-word}
+.v.seen .th img{opacity:.4}
+.v.seen .t{color:var(--t2)}
+.v.seen .by::before{content:"看過 · "}
+.v .mo{height:40px;width:36px;font-size:18px;line-height:1;color:var(--t3);margin-top:-8px}
+.v .mo:hover{color:var(--t1)}
+.strip{gap:12px;scroll-snap-type:x proximity;scroll-padding:0 16px}
+.strip .v{width:196px;display:block;scroll-snap-align:start}
+.strip .v>a{display:block}
 .strip .tx{display:block;margin-top:7px}
 .strip .t{font-size:14px}
-.strip .nt{display:none}
-.more{display:block;width:100%;margin-top:18px;background:var(--card);border-radius:12px;padding:11px;text-align:center;font-size:14px}
-.more:hover{background:var(--card2)}
+.strip .nt,.strip .mo{display:none}
+.end{padding:28px 0 0;text-align:center;font-size:14px;color:var(--t3)}
 
-.crumb{display:flex;flex-wrap:wrap;gap:0 7px;font-size:14px;color:var(--soft)}
-.crumb a{padding:5px 0}.crumb a:hover{color:var(--ink)}
-.pg h1{font-size:25px;line-height:1.3;word-break:break-word}
-.pg p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.pg{padding:16px 0 0}
+.pg h1{font-size:23px;line-height:1.35;word-break:break-word}
+.pg p{margin:2px 0 0;color:var(--t3);font-size:14px}
+.pg .scr{margin-top:12px}
 .pg+section{margin-top:18px}
-.empty{padding:56px 0;text-align:center;color:var(--soft)}
-.empty b{display:block;font-family:var(--round);font-weight:400;font-size:19px;color:var(--ink);margin-bottom:4px}
-.empty button,.empty a{display:inline-block;margin-top:14px;text-decoration:underline;text-underline-offset:3px}
+.empty{padding:56px 0;text-align:center;color:var(--t2)}
+.empty b{display:block;font-size:18px;color:var(--t1);margin-bottom:4px}
+.empty .btn{display:inline-block;margin-top:16px}
+.btn{background:var(--fill2);border-radius:12px;padding:11px 18px;font-weight:600;font-size:15px}
+.btn.ac{background:var(--ban);color:#fff}
+
+/* 右下角：幫我挑、回到頂端 */
+.fab{position:fixed;z-index:6;right:max(16px,calc((100vw - 1080px)/2));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.fab button{height:46px;border-radius:23px;background:var(--t1);color:#111;font-weight:700;padding:0 20px;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+.fab #up{width:46px;padding:0;background:var(--fill2);color:var(--t1);font-size:19px}
+
+dialog{border:0;padding:0;color:inherit;background:#17171a;width:100%;max-width:560px;max-height:88vh;overflow:auto;margin:auto auto 0;border-radius:20px 20px 0 0}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.sheet{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .hd{margin-bottom:12px}
+.x{width:36px;height:36px;border-radius:50%;background:var(--fill2);font-size:16px;flex:none}
+.sheet .list{margin:18px 0}
+.sheet .v>a{padding:0}
+.sheet .btn{width:100%}
+.sheet .note{margin:0 0 12px;font-size:13px;color:var(--t3);text-align:center}
+.acts{display:grid;gap:8px;margin-bottom:4px}
+.sheet .hd{align-items:flex-start}
+.sheet .hd h2{padding-top:5px;word-break:break-word}
+.sheet .lb{font-size:13px;color:var(--t3);margin:16px 0 8px}
+.wrapc{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;z-index:20;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--t1);color:#111;font-size:14px;font-weight:600;border-radius:12px;padding:9px 16px;white-space:nowrap}
 
 @media(min-width:700px){
-  .wrap{padding:0 28px 72px}
-  header{padding:26px 0 18px}
-  header .name{font-size:25px}
-  header:focus-within,header.on{grid-template-columns:minmax(0,1fr) auto}
+  .wrap{padding:0 28px 110px}
+  header{padding:24px 0 14px}
+  header .name{font-size:24px}
+  header:focus-within:has(input:focus),header.on{grid-template-columns:minmax(0,1fr) auto}
   header:has(input:focus) .id,header.on .id{display:block}
   .find input,header:has(input:focus) input,header.on input{width:260px}
-  .cats{margin:0 0 20px;padding:0;flex-wrap:wrap}
-  .banner{grid-template-columns:minmax(0,1fr) 250px;padding:22px 22px 22px 30px;border-radius:22px}
-  .banner .big{font-size:42px}
+  .top{margin:0 -28px;padding:10px 28px}
+  .scr{margin-left:0;margin-right:0;padding:0}
+  .scr:not(.strip){flex-wrap:wrap}
+  .banner{grid-template-columns:minmax(0,1fr) 230px;padding:20px 20px 20px 30px;border-radius:20px;margin-top:20px}
+  .banner .big{font-size:38px}
   .banner .ds,.banner .go{font-size:16px}
-  section{margin-top:40px}
-  .hd h2{font-size:21px}
-  .folders{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-  .folder{padding:16px}.folder:only-child{grid-column:auto}
-  .list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 18px}
-  .list .v{display:block}
-  .list .tx{display:block;margin-top:9px}
-  .strip{margin:0;padding:0}
-  .strip .v{flex-basis:236px}
-  .more{width:auto;margin:24px auto 0;padding:11px 28px}
+  section{margin-top:36px}
+  .hd h2{font-size:20px}
+  .zones{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+  main .list{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 18px}
+  main .list .v{grid-template-columns:minmax(0,1fr)}
+  main .list .v>a{display:block;grid-area:1/1}
+  main .list .tx{display:block;margin-top:9px;padding-right:30px}
+  main .list .mo{grid-area:1/1;align-self:end;justify-self:end;margin:0 -8px -6px 0}
+  .strip .v{width:236px}
+  dialog{margin:auto;border-radius:20px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -123,136 +163,268 @@ section{margin-top:28px}
   </header>
   <main id="main"><div class="empty">載入中…</div></main>
 </div>
+<div class="fab" id="fab" hidden><button id="up" aria-label="回到頂端" hidden>↑</button><button id="pick">幫我挑</button></div>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
 
 <script>
 'use strict';
 const PREVIEW = new URLSearchParams(location.search).has('preview') && parent !== window; // 管理面板的預覽視窗
-const PAGE = 24;
-const HOME_NEW = 6; // 首頁只放幾部最新的，其他按「看全部」
+const PAGE = 20;   // 往下滑一次多載入幾部
+const PICKS = 3;   // 「幫我挑」一次推薦幾部
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let D = null, q = '', limit = PAGE, cur = '';
+const enc = encodeURIComponent;
+let D = null, q = '', cur = '', limit = PAGE, L = [], depth = 0, swap = false;
 const scrollAt = {};
 history.scrollRestoration = 'manual';
+
+/* ---------- 只存在觀眾自己的手機裡：看過、稍後看 ---------- */
+function memo(key) {
+  let a = [];
+  try { a = JSON.parse(localStorage.getItem(key)) || []; } catch (e) { /* 不能存就只記到關閉為止 */ }
+  const set = new Set(Array.isArray(a) ? a : []);
+  const save = () => { try { localStorage.setItem(key, JSON.stringify([...set].slice(-500))); } catch (e) { /* 同上 */ } };
+  return { has: id => set.has(id), add: id => { set.add(id); save(); }, del: id => { set.delete(id); save(); }, all: () => [...set] };
+}
+const seen = memo('yt_seen'), later = memo('yt_later');
 
 /* ---------- 資料 ---------- */
 const zone = id => D.zones.find(z => z.id === id);
 const kids = id => D.zones.filter(z => z.parent === id);
+const byId = id => D.videos.find(v => v.id === id);
 /** 這個專區（含底下分類）的所有影片 */
 function videosIn(id) {
   const ids = new Set([id, ...kids(id).map(z => z.id)]);
   return D.videos.filter(v => v.z.some(x => ids.has(x)));
 }
-const thumb = v => `https://i.ytimg.com/vi/${encodeURIComponent(v.ytId)}/mqdefault.jpg`;
+const laterList = () => later.all().reverse().map(byId).filter(Boolean);
+const thumb = v => `https://i.ytimg.com/vi/${enc(v.ytId)}/mqdefault.jpg`;
 // 走短連結，後台才知道有人看；預覽時直接開 YouTube，不算點擊
-const watch = v => PREVIEW ? `https://www.youtube.com/watch?v=${encodeURIComponent(v.ytId)}` : `/?id=${encodeURIComponent(v.id)}&from=site`;
+const watch = v => PREVIEW ? `https://www.youtube.com/watch?v=${enc(v.ytId)}` : `/?id=${enc(v.id)}&from=site`;
+const cats = () => D.categories.filter(c => D.videos.some(v => v.cat === c));
+function tagCount(vs) {
+  const n = new Map();
+  vs.forEach(v => v.tags.forEach(t => n.set(t, (n.get(t) || 0) + 1)));
+  return [...n].sort((a, b) => b[1] - a[1]);
+}
+const link = (c, t) => c ? `#/c/${enc(c)}${t ? '/' + enc(t) : ''}` : t ? `#/t/${enc(t)}` : '#/';
 
 /* ---------- 元件 ---------- */
-const video = v => `<a class="v" href="${watch(v)}" target="_blank" rel="noopener"><span class="th"><img loading="lazy" alt="" src="${thumb(v)}"></span><span class="tx"><span class="t">${esc(v.title)}</span><span class="by">${esc(v.author)}</span>${v.note ? `<span class="nt">${esc(v.note)}</span>` : ''}</span></a>`;
-const folder = z => {
-  const n = kids(z.id).length;
-  return `<a class="folder" href="#/z/${esc(z.id)}"><i></i><span><b>${esc(z.name)}</b><small>${n ? n + ' 個分類' : videosIn(z.id).length + ' 部影片'}</small></span></a>`;
-};
-const folders = zs => `<div class="folders">${zs.map(folder).join('')}</div>`;
+const video = v => `<div class="v${seen.has(v.id) ? ' seen' : ''}" data-id="${esc(v.id)}"><a href="${watch(v)}" target="_blank" rel="noopener" data-watch><span class="th"><img loading="lazy" alt="" src="${thumb(v)}"></span><span class="tx"><span class="t">${esc(v.title)}</span><span class="by">${esc(v.author)}</span>${v.note ? `<span class="nt">${esc(v.note)}</span>` : ''}</span></a><button class="mo" data-menu aria-label="更多：${esc(v.title)}">⋯</button></div>`;
+// data-swap：同一層互相切換，不會讓「返回」要按很多次
+const chip = (href, name, on, n) => `<a class="chip${on ? ' on' : ''}" href="${href}" data-swap${on ? ' aria-current="true"' : ''}>${esc(name)}${n ? `<small>${n}</small>` : ''}</a>`;
+const head = (t, n, href) => `<div class="hd"><h2>${esc(t)}${n ? `<small>${n} 部</small>` : ''}</h2>${href ? `<a href="${href}">看全部</a>` : ''}</div>`;
 const banner = z => {
   const vs = videosIn(z.id);
-  return `<a class="banner" href="#/z/${esc(z.id)}"><span><span class="big">${esc(z.name)}</span>${z.desc ? `<span class="ds">${esc(z.desc)}</span>` : ''}<span class="go">看 ${vs.length} 部影片 →</span></span><img alt="" src="${thumb(vs[0])}"></a>`;
+  return vs.length ? `<a class="banner" href="#/z/${esc(z.id)}"><span><span class="big">${esc(z.name)}</span>${z.desc ? `<span class="ds">${esc(z.desc)}</span>` : ''}<span class="go">看 ${vs.length} 部影片 →</span></span><img alt="" src="${thumb(vs[0])}"></a>` : '';
 };
-const head = (t, href) => `<div class="hd"><h2>${esc(t)}</h2>${href ? `<a href="${href}">看全部</a>` : ''}</div>`;
-const chips = now => {
-  const cs = D.categories.filter(c => D.videos.some(v => v.cat === c));
-  return cs.length ? `<nav class="cats" aria-label="主題">${cs.map(c => `<a href="#/c/${encodeURIComponent(c)}"${c === now ? ' class="on" aria-current="page"' : ''}>${esc(c)}</a>`).join('')}</nav>` : '';
+const zoneCard = z => {
+  const sub = kids(z.id);
+  return `<div class="zone"><a href="#/z/${esc(z.id)}"><i></i><span><b>${esc(z.name)}</b> <small>${videosIn(z.id).length} 部</small></span></a>${sub.length ? `<div class="sub">${sub.map(k => `<a class="chip" href="#/z/${esc(k.id)}">${esc(k.name)}<small>${videosIn(k.id).length}</small></a>`).join('')}</div>` : ''}</div>`;
 };
-const grid = vs => vs.length
-  ? `<div class="list">${vs.slice(0, limit).map(video).join('')}</div>${vs.length > limit ? `<button class="more" id="more">再看 ${Math.min(PAGE, vs.length - limit)} 部</button>` : ''}`
-  : '';
+/** 影片清單：先放一頁，滑到底自動接下去 */
+function list(vs) {
+  L = vs;
+  return `<div class="list" id="list">${vs.slice(0, limit).map(video).join('')}</div><div class="end" id="end">${endText()}</div>`;
+}
+const endText = () => L.length > limit ? '載入更多…' : L.length > 5 ? `全部 ${L.length} 部都在這裡了` : '';
+function more() {
+  if (!$('#list') || L.length <= limit) return;
+  $('#list').insertAdjacentHTML('beforeend', L.slice(limit, limit + PAGE).map(video).join(''));
+  limit += PAGE;
+  if (!q) scrollAt[cur] = { y: scrollY, limit }; // 返回時要長得一樣長，才回得到原位置
+  $('#end').textContent = endText();
+  watchEnd();
+}
+const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) more(); }, { rootMargin: '600px' });
+function watchEnd() { io.disconnect(); if ($('#end') && L.length > limit) io.observe($('#end')); }
 
 /* ---------- 頁面 ---------- */
-function home() {
-  const tops = D.zones.filter(z => !z.parent), pinned = tops.filter(z => z.pinned), rest = tops.filter(z => !z.pinned);
-  const best = D.videos.filter(v => v.top);
+/** 首頁：上方分類一直都在，點了就在原地篩選 */
+function home(c, t) {
   if (!D.videos.length) return '<div class="empty"><b>還沒有影片</b>過幾天再來看看。</div>';
-  return chips()
-    + (pinned.length ? `<div class="banners">${pinned.map(banner).join('')}</div>` : '')
-    + (best.length ? `<section>${head('最推薦', best.length > 8 ? '#/best' : '')}<div class="strip" tabindex="0" role="group" aria-label="最推薦的影片">${best.slice(0, 8).map(video).join('')}</div></section>` : '')
-    + (rest.length ? `<section>${head('專區')}${folders(rest)}</section>` : '')
-    + `<section>${head('最新分享', D.videos.length > HOME_NEW ? '#/all' : '')}<div class="list">${D.videos.slice(0, HOME_NEW).map(video).join('')}</div></section>`;
+  const inCat = c ? D.videos.filter(v => v.cat === c) : D.videos;
+  const vs = t ? inCat.filter(v => v.tags.includes(t)) : inCat;
+  const tags = tagCount(inCat);
+  const tops = D.zones.filter(z => !z.parent), rest = tops.filter(z => !z.pinned);
+  const best = D.videos.filter(v => v.top), lt = laterList();
+  const top = `<nav class="top" aria-label="分類"><div class="scr">${chip('#/', '全部', !c && !t)}${cats().map(x => chip(link(x), x, x === c)).join('')}</div></nav>`;
+  const promo = c || t ? '' :
+    tops.filter(z => z.pinned).map(banner).join('')
+    + (best.length ? `<section>${head('最推薦', 0, best.length > 8 ? '#/best' : '')}<div class="scr strip" tabindex="0" role="group" aria-label="最推薦的影片">${best.slice(0, 8).map(video).join('')}</div></section>` : '')
+    + (lt.length ? `<section>${head('你的稍後看', 0, '#/later')}<div class="scr strip" tabindex="0" role="group" aria-label="你的稍後看">${lt.slice(0, 8).map(video).join('')}</div></section>` : '')
+    + (rest.length ? `<section>${head('專區')}<div class="zones">${rest.map(zoneCard).join('')}</div></section>` : '');
+  return top + promo + `<section${c || t ? ' style="margin-top:16px"' : ''}>${head(c || (t ? '#' + t : '全部影片'), vs.length)}
+    ${tags.length ? `<nav class="scr tags" aria-label="標籤">${tags.map(([x, n]) => chip(link(c, x === t ? '' : x), '#' + x, x === t, n)).join('')}</nav>` : ''}
+    ${vs.length ? list(vs) : '<div class="empty"><b>這裡沒有影片</b>換一個標籤看看。</div>'}</section>`;
 }
-function page(title, desc, crumbs, body) {
-  return `<div class="pg"><nav class="crumb" aria-label="位置"><a href="#/">首頁</a>${crumbs.map(z => `<span>›</span><a href="#/z/${esc(z.id)}">${esc(z.name)}</a>`).join('')}</nav>
-    <h1>${esc(title)}</h1>${desc ? `<p>${esc(desc)}</p>` : ''}</div>${body}`;
-}
-const missing = () => '<div class="empty"><b>找不到這一頁</b>可能已經移走了。<br><a href="#/">回首頁</a></div>';
+const bar = share => `<div class="top nav"><button class="back" id="back">返回</button>${share ? '<button class="sh" id="share">分享這個專區</button>' : ''}</div>`;
+const missing = () => `${bar()}<div class="empty"><b>找不到這一頁</b>可能已經移走了。<br><a class="btn" href="#/">回首頁</a></div>`;
 function zonePage(id) {
   const z = zone(id);
   if (!z) return missing();
-  const sub = kids(id), own = D.videos.filter(v => v.z.includes(id));
-  return page(z.name, z.desc, z.parent ? [zone(z.parent)] : [],
-    (sub.length ? `<section>${folders(sub)}</section>` : '')
-    + (own.length ? `<section>${sub.length ? head('其他影片') : ''}${grid(own)}</section>` : ''));
+  const root = z.parent && zone(z.parent) || z, sub = kids(root.id), vs = videosIn(id);
+  return `${bar(true)}<div class="pg"><h1>${esc(z.name)}</h1><p>${z.desc ? esc(z.desc) + ' · ' : ''}${vs.length} 部影片</p>
+    ${sub.length ? `<nav class="scr" aria-label="${esc(root.name)}的分類">${chip('#/z/' + esc(root.id), '全部', z === root)}${sub.map(k => chip('#/z/' + esc(k.id), k.name, k === z, videosIn(k.id).length)).join('')}</nav>` : ''}</div>
+    <section>${list(vs)}</section>`;
 }
+const plain = (title, vs, none) => `${bar()}<div class="pg"><h1>${title}</h1><p>${vs.length} 部影片</p></div><section>${vs.length ? list(vs) : `<div class="empty">${none}</div>`}</section>`;
 function found() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const zName = v => v.z.map(id => { const z = zone(id); return z ? z.name : ''; }).join(' ');
   const vs = D.videos.filter(v => { const s = `${v.title} ${v.author} ${v.cat} ${v.tags.join(' ')} ${v.note} ${zName(v)}`.toLowerCase(); return words.every(w => s.includes(w)); });
-  return vs.length ? `<section style="margin-top:8px">${head(`找到 ${vs.length} 部`)}${grid(vs)}</section>`
-    : `<div class="empty"><b>沒有找到「${esc(q)}」</b>換個短一點的詞試試。<br><button id="clear">清除搜尋</button></div>`;
+  return `<section style="margin-top:8px">` + (vs.length ? head('找到', vs.length) + list(vs)
+    : `<div class="empty"><b>沒有找到「${esc(q)}」</b>換個短一點的詞，或點一個標籤：</div><div class="wrapc" style="justify-content:center">${tagCount(D.videos).slice(0, 10).map(([t]) => `<a class="chip" href="${link('', t)}">#${esc(t)}</a>`).join('')}</div>`) + '</section>';
+}
+function route() {
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  try { return p.map(decodeURIComponent); } catch (e) { return ['?']; }
 }
 function render() {
   if (!D) return;
-  let html, title = '';
-  const m = location.hash.match(/^#\/([zct])\/(.+)$/);
-  const flat = location.hash === '#/all' ? ['全部影片', D.videos] : location.hash === '#/best' ? ['最推薦', D.videos.filter(v => v.top)] : null;
-  let val = '';
-  try { val = m ? decodeURIComponent(m[2]) : ''; } catch (e) { /* 網址壞掉就當找不到 */ }
+  const [k, a, b] = route();
+  let html, title = '', inner = false;
+  L = [];
   if (q) html = found();
-  else if (flat) { title = flat[0]; html = page(title, '', [], `<section>${grid(flat[1])}</section>`); }
-  else if (!m) html = home();
-  else if (m[1] === 'z') { html = zonePage(val); title = (zone(val) || {}).name; }
-  else {
-    const vs = D.videos.filter(v => m[1] === 'c' ? v.cat === val : v.tags.includes(val));
-    title = (m[1] === 't' ? '#' : '') + val;
-    html = vs.length ? (m[1] === 'c' ? chips(val) : '') + page(title, `${vs.length} 部影片`, [], `<section>${grid(vs)}</section>`) : missing();
-  }
+  else if (k === 'z') { html = zonePage(a); title = (zone(a) || {}).name; inner = true; }
+  else if (k === 'best') { title = '最推薦'; html = plain(title, D.videos.filter(v => v.top), '還沒有推薦的影片。'); inner = true; }
+  else if (k === 'later') { title = '稍後看'; html = plain(title, laterList(), '<b>還沒有存影片</b>按影片旁邊的 ⋯，選「加到稍後看」。'); inner = true; }
+  else if (k === 'c' && D.categories.includes(a)) { title = b ? `${a} #${b}` : a; html = home(a, b); }
+  else if (k === 't' && a) { title = '#' + a; html = home('', a); }
+  else if (!k || k === 'all') html = home('', '');
+  else { html = missing(); inner = true; }
+  $('#head').hidden = inner;
   $('#head').classList.toggle('on', !!q);
   document.title = title ? `${title}｜${D.title}` : D.title;
   $('#main').innerHTML = html;
+  document.querySelectorAll('.scr .chip.on').forEach(x => { const s = x.parentElement; s.scrollLeft = x.offsetLeft - s.offsetLeft - (s.clientWidth - x.offsetWidth) / 2; });
+  watchEnd();
 }
 function show(d) {
   if (!d || d.status !== 'ok') {
     $('#main').innerHTML = d && d.status === 'closed'
       ? '<div class="empty"><b>還在整理中</b>影片庫很快就會開放。</div>'
-      : '<div class="empty"><b>暫時讀不到影片</b>請稍後再試。<br><button id="retry">重新載入</button></div>';
+      : '<div class="empty"><b>暫時讀不到影片</b>請稍後再試。<br><button class="btn" id="retry">重新載入</button></div>';
     return;
   }
   D = d;
   $('#siteName').textContent = d.title;
   $('#siteIntro').textContent = d.intro;
-  $('#head').hidden = false;
+  $('#fab').hidden = !d.videos.length;
   render();
 }
 
-/* ---------- 事件 ---------- */
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#/"]');
-  if (a) {
-    delete scrollAt[a.getAttribute('href')]; // 點連結進去從頂端開始；按上一頁才回到原位置
-    if (q) { q = ''; $('#q').value = ''; if (a.getAttribute('href') === (location.hash || '#/')) { limit = PAGE; render(); scrollTo(0, 0); } }
+/* ---------- 幫我挑 ---------- */
+const P = { from: '', used: new Set() };
+/** 可以從哪裡挑：全部、六大主題；在專區裡打開時多一個那個專區 */
+function scopes() {
+  const [k, a] = route(), z = k === 'z' && zone(a);
+  return [['', '全部']].concat(z ? [['z:' + z.id, z.name]] : [], cats().map(c => ['c:' + c, c]));
+}
+function pool(from) {
+  return from.startsWith('z:') ? videosIn(from.slice(2)) : from ? D.videos.filter(v => v.cat === from.slice(2)) : D.videos;
+}
+function draw() {
+  const all = pool(P.from);
+  let left = all.filter(v => !P.used.has(v.id));
+  if (left.length < Math.min(PICKS, all.length)) { all.forEach(v => P.used.delete(v.id)); left = all; } // 輪完一遍再重來
+  const mix = left.map(v => [seen.has(v.id) ? 1 : 0, Math.random(), v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); // 沒看過的優先
+  const got = mix.slice(0, PICKS).map(x => x[2]);
+  got.forEach(v => P.used.add(v.id));
+  const at = $('#sheet .scr') ? $('#sheet .scr').scrollLeft : 0;
+  sheet('不知道看什麼？', `<div class="scr" role="group" aria-label="從哪裡挑">${scopes().map(([v, n]) => `<button class="chip${v === P.from ? ' on' : ''}" data-from="${esc(v)}" aria-pressed="${v === P.from}">${esc(n)}</button>`).join('')}</div>
+    <div class="list">${got.map(video).join('')}</div>
+    ${all.length > PICKS ? '<button class="btn ac" id="again">換一組</button>' : `<p class="note">這裡目前只有 ${all.length} 部</p>`}`);
+  $('#sheet .scr').scrollLeft = at;
+}
+function openPick() {
+  const [k, a] = route();
+  P.from = k === 'z' && zone(a) ? 'z:' + a : k === 'c' && cats().includes(a) ? 'c:' + a : '';
+  draw();
+}
+
+/* ---------- 影片的 ⋯ ---------- */
+function menu(id) {
+  const v = byId(id);
+  if (!v) return;
+  sheet(v.title, `<div class="lb" style="margin-top:-6px">${esc(v.author)}</div>
+    <div class="acts"><button class="btn" data-later="${esc(id)}">${later.has(id) ? '從稍後看移除' : '加到稍後看'}</button><button class="btn" data-send="${esc(id)}">分享給朋友</button></div>
+    <div class="lb">找類似的</div><div class="wrapc"><a class="chip" href="${link(v.cat)}">${esc(v.cat)}</a>${v.tags.map(t => `<a class="chip" href="${link('', t)}">#${esc(t)}</a>`).join('')}</div>`);
+}
+function sheet(title, html) {
+  $('#sheet').innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button class="x" data-close aria-label="關閉">✕</button></div>${html}`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+let tt;
+function toast(s) { const o = $('#toast'); ($('#dlg').open ? $('#dlg') : document.body).append(o); o.textContent = s; o.hidden = false; clearTimeout(tt); tt = setTimeout(() => { o.hidden = true; }, 2000); }
+async function share(title, url) {
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
-  if (e.target.id === 'more') { limit += PAGE; render(); }
-  if (e.target.id === 'clear') { q = ''; $('#q').value = ''; render(); $('#q').focus(); }
-  if (e.target.id === 'retry') location.reload();
+  try { await navigator.clipboard.writeText(url); toast('連結已複製'); } catch (e) { prompt('複製這個連結', url); }
+}
+
+/* ---------- 事件 ---------- */
+const swapTo = h => { swap = true; location.replace(h); };
+document.addEventListener('click', e => {
+  const on = s => e.target.closest(s), a = on('a[href^="#/"]');
+  if (a) {
+    const to = a.getAttribute('href');
+    if ($('#dlg').open) $('#dlg').close();
+    delete scrollAt[to]; // 點連結進去從頂端開始；按返回才回到原位置
+    if (to === (location.hash || '#/')) { e.preventDefault(); q = ''; $('#q').value = ''; limit = PAGE; render(); scrollTo(0, 0); return; }
+    if (a.hasAttribute('data-swap') && depth > 0 && location.hash.length > 2) { e.preventDefault(); swapTo(to); }
+    return;
+  }
+  const w = on('[data-watch]');
+  if (w) {
+    const id = w.parentElement.dataset.id;
+    seen.add(id);
+    document.querySelectorAll('.v').forEach(x => { if (x.dataset.id === id) x.classList.add('seen'); });
+    return;
+  }
+  if (on('[data-menu]')) return menu(on('.v').dataset.id);
+  if (on('[data-close]') || e.target === $('#dlg')) return $('#dlg').close();
+  const b = on('button');
+  if (!b) return;
+  if (b.id === 'pick') openPick();
+  else if (b.id === 'again') draw();
+  else if (b.dataset.from !== undefined) { P.from = b.dataset.from; draw(); }
+  else if (b.dataset.later) {
+    const id = b.dataset.later, had = later.has(id);
+    had ? later.del(id) : later.add(id);
+    $('#dlg').close();
+    const y = scrollY; render(); scrollTo(0, y);
+    toast(had ? '已移除' : '已加到稍後看');
+  }
+  else if (b.dataset.send) { const v = byId(b.dataset.send); share(v.title, `${location.origin}/?id=${enc(v.id)}`); }
+  else if (b.id === 'share') share(document.title, `${location.origin}/${location.hash}`);
+  else if (b.id === 'back') {
+    if (depth > 0) history.back();
+    else { const z = zone(route()[1]); swapTo(z && z.parent ? '#/z/' + z.parent : '#/'); } // 從分享連結直接進來，沒有上一頁
+  }
+  else if (b.id === 'up') scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  else if (b.id === 'retry') location.reload();
 });
 addEventListener('hashchange', () => {
+  if (history.state && typeof history.state.d === 'number') depth = history.state.d;
+  else { if (!swap) depth++; history.replaceState({ d: depth }, ''); }
+  swap = false;
+  if ($('#dlg').open) $('#dlg').close();
   const to = location.hash || '#/', back = scrollAt[to];
   cur = to; q = ''; $('#q').value = '';
   limit = back ? back.limit : PAGE;
   render(); scrollTo(0, back ? back.y : 0);
 });
-addEventListener('scroll', () => { if (!q) scrollAt[cur] = { y: scrollY, limit }; }, { passive: true });
+addEventListener('scroll', () => {
+  if (!q && cur === (location.hash || '#/')) scrollAt[cur] = { y: scrollY, limit };
+  $('#up').hidden = scrollY < 1200;
+}, { passive: true });
 $('#q').addEventListener('input', e => { q = e.target.value.trim(); limit = PAGE; render(); scrollTo(0, 0); });
 
 cur = location.hash || '#/';
+if (history.state && typeof history.state.d === 'number') depth = history.state.d; else history.replaceState({ d: 0 }, '');
 if (PREVIEW) {
   addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && e.data && e.data.type === 'site') show(e.data.data); });
   parent.postMessage({ type: 'site-ready' }, location.origin);
