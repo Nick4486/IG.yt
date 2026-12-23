@@ -33,15 +33,18 @@ export default async function handler(req, ctx) {
   const ua = req.headers.get('user-agent') || '';
   const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim();
   const self = /(?:^|;\s*)ytk_self=1(?:;|$)/.test(req.headers.get('cookie') || '');
-  if (LOG_KEY && req.method === 'GET' && ua && !BOT_RE.test(ua) && !isPrefetch(req.headers) && !self && !isMetaIp(ip)) {
-    const device = deviceOf(ua);
-    const task = Promise.all([sha256(`${ip}|${deviceBase(device)}|${id}`), sha256(`${ip}|${deviceBase(device)}`)]).then(([fp, v]) =>
-      fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'log', logKey: LOG_KEY, id, device: params.get('from') === 'site' ? device + '・觀眾頁' : device, fp, visitor: v.slice(0, 6), ua: ua.slice(0, 200) }),
-      })
-    ).catch(() => {});
+  if (LOG_KEY && req.method === 'GET' && ua) {
+    const device = deviceOf(ua) + (params.get('from') === 'site' ? '・觀眾頁' : '');
+    // 不算點擊的請求也留下原因，後台「點擊」分頁看得到，才分得出是沒人點還是被略過
+    const reason = self ? 'self' : BOT_RE.test(ua) ? 'bot' : isPrefetch(req.headers) ? 'prefetch' : isMetaIp(ip) ? 'meta' : '';
+    const task = (async () => {
+      const common = { logKey: LOG_KEY, id, device, ua: ua.slice(0, 200) };
+      if (reason) return send(GAS_URL, { action: 'skip', reason, ...common });
+      const who = `${ip}|${deviceBase(deviceOf(ua))}`;
+      const [fp, v] = await Promise.all([sha256(`${who}|${id}`), sha256(who)]);
+      const body = { action: 'log', fp, visitor: v.slice(0, 6), ...common };
+      if (!(await send(GAS_URL, body))) await send(GAS_URL, body); // 沒寫成功就再送一次；後端會擋重複
+    })().catch(() => {});
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
   }
 
@@ -49,6 +52,17 @@ export default async function handler(req, ctx) {
     status: 302,
     headers: { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
   });
+}
+
+// 送一筆紀錄給 Apps Script，回傳有沒有被正常處理（重複的也算處理好）
+async function send(gas, body) {
+  try {
+    const res = await fetch(gas, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const d = await res.json();
+    return !!d && d.status !== 'error';
+  } catch (_) {
+    return false;
+  }
 }
 
 // 查詢順序：邊緣記憶體 → KV（毫秒級）→ GAS（備援，KV 沒有或 KV 掛掉時）
