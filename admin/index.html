@@ -156,18 +156,53 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
 #gate h1{margin-bottom:8px}
 .err{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:6px}
 
-.tools{display:flex;gap:8px;margin:0 0 14px}
-.tools .btn{display:inline-flex;align-items:center;gap:7px}
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.tabs a{color:var(--t3);text-decoration:none;font-size:15px;font-weight:600;padding:10px 12px 12px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--t1)}
+.tabs a.on{color:var(--t1);border-color:var(--ac)}
+.pvb{display:inline-flex;align-items:center;gap:7px}
+.crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--t3);margin-bottom:8px}
+.crumb a{color:var(--t2);text-underline-offset:3px}
+.phd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.phd h2{flex:1 1 200px;margin:0;font-size:26px;line-height:1.3;word-break:break-word}
+.sub{color:var(--t3);font-size:14px;margin:0 0 18px}
+.h3{font-size:16px;font-weight:700;margin:30px 0 12px}
+.zgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 14px}
+.zc{position:relative;padding-top:12px}
+.zc::before{content:"";position:absolute;left:0;top:0;width:44%;height:30px;background:#3a3a40;border-radius:12px 12px 0 0}
+.zc>a{position:relative;display:block;background:#3a3a40;border-radius:0 14px 16px 16px;color:inherit;text-decoration:none;overflow:hidden}
+.zc .im{display:flex;gap:4px;height:78px;padding:8px 8px 0}
+.zc .im img{flex:1 1 0;width:0;min-width:0;max-width:50%;height:80px;object-fit:cover;border-radius:7px;display:block}
+.zc .nm{position:relative;display:block;background:var(--fill2);border-radius:14px 14px 0 0;padding:12px 14px 14px;min-height:78px}
+.zc>a:hover .nm{background:#333338}
+.zc .nm b{display:block;font-size:17px;line-height:1.35;word-break:break-word}
+.zc .nm small{display:block;color:var(--t2);font-size:12px;margin-top:3px}
+.zc .mv{display:flex;justify-content:flex-end;gap:2px}
+.zc .mv .lk{padding:6px 10px}.zc .mv .lk:disabled{opacity:.25}
+.paste{background:var(--side);border-radius:16px;padding:16px}
+.paste b{display:block;font-size:15px;margin-bottom:10px}
+.paste .mact{margin-top:10px;flex-wrap:wrap}
+.paste .mact .btn{flex:1 1 150px}
+.addrow .btn,.phd .btn,.paste .btn,.pvb{white-space:nowrap}
+.fold{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+.fold summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 0;font-size:14px;font-weight:600}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary small{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:400;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold summary::after,.xb::after{content:"";width:7px;height:7px;border:solid var(--t3);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-top:-4px}
+.fold[open] summary::after,.xb[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}
+.fold .row2{margin-bottom:4px}
+.paste{margin-top:24px}
+.ml,.xb{display:none}
+.addrow{display:flex;gap:8px;margin-top:16px;max-width:460px}
+.panel{background:var(--side);border-radius:16px;padding:18px;max-width:620px}
+.ck{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;max-width:820px}
+.ck span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck small{grid-column:1/-1;color:var(--t3);font-size:12px}
 .dot{width:8px;height:8px;border-radius:50%;background:#6a6a72}.dot.on{background:#3ddc84}
 .star{color:#ffc53d}
 .chk{display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--t2);padding:7px 0;cursor:pointer}
 .chk input{margin:3px 0 0;accent-color:var(--ac)}
 #zoneModal .mbox{max-width:600px}
-.zbox{background:var(--fill);border-radius:14px;padding:14px;margin-bottom:12px}
-.zbox .zh{display:flex;align-items:center;gap:4px;margin-bottom:10px}
-.zbox .zh b{flex:1;min-width:0;font-size:16px;word-break:break-word}
-.zbox .zh .lk{padding:6px 8px}
-.zbox .pill,.zbox .btn:not(.pri),.zbox input[type=text]{background:var(--fill2)}
 .zpick{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:44vh;overflow-y:auto}
 .zv{display:grid;grid-template-columns:20px 76px 1fr;gap:10px;align-items:center;padding:7px;border-radius:10px;background:var(--fill);cursor:pointer;font-size:13px;line-height:1.35}
 .zv img{width:76px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
@@ -176,7 +211,7 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
 .pvbox{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;align-items:center}
 .pvbar{display:flex;gap:8px;align-items:center;width:100%;max-width:1200px}
 .pvbar .seg{flex:1}
-#pvFrame{flex:1;min-height:0;width:100%;max-width:1200px;border:0;border-radius:18px;background:#eaf0ec}
+#pvFrame{flex:1;min-height:0;width:100%;max-width:1200px;border:0;border-radius:18px;background:#101917}
 #pvFrame.ph{max-width:390px;max-height:844px}
 
 /* desktop */
@@ -190,7 +225,8 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
   .head{padding:0 0 18px}
   h1{font-size:24px}
   .nav{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
-  #list{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 22px}
+  #list,.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 22px}
+  .zgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 20px}
   .card{margin:0}
   .ttl{font-size:15px;min-height:45px}
   .row .btn{flex:none;padding:9px 16px;font-size:13px;border-radius:10px}
@@ -198,8 +234,64 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
   .row{opacity:0;transition:opacity .15s}
   .card:hover .row,.card:focus-within .row,.card.flash .row,.row:has(details[open]){opacity:1}
 }
-@media(min-width:1280px){#list{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1280px){#list,.vgrid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:899px){
+  .ml{display:inline}.dl{display:none}
+  .wrap{padding:0 16px 72px}
+  .head{padding:14px 0 6px;gap:6px}
+  h1{font-size:19px}
+  .head .btn.pvb{padding:7px 11px;font-size:13px;font-weight:500}
+  .rf{font-size:19px;padding:4px 8px}
+  .round{width:34px;height:34px;font-size:18px}
+  input[type=text],input[type=password],textarea{font-size:16px;padding:10px 12px}
+  input::placeholder,textarea::placeholder{font-size:14px}
+  .tabs{margin-bottom:14px}
+  .tabs a{font-size:14px}
+  .bar{flex-wrap:nowrap;margin-bottom:10px}.bar .s{min-width:0}
+  .bar .seg button{white-space:nowrap;padding:9px 12px}
+  .bar .seg button:not(.on){display:none}
+  .bar .seg button::after{content:" ⇅";color:var(--t3)}
+  #filterBox{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px}
+  #filterBox .nav{margin:0 0 0 -16px;padding:0 0 0 16px}
+  #filterBox .nav button{padding:6px 11px}
+  .frow{margin:0;gap:0;flex-direction:row-reverse}
+  #tagPanel{grid-column:1/-1}
+  .list-wrap{margin-top:6px}
+  .card{display:grid;grid-template-columns:112px minmax(0,1fr) 32px;gap:0 12px;align-items:center;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+  .card .th{border-radius:9px}
+  .card .clk{display:none}
+  .card .ttl{font-size:14px;line-height:1.4;font-weight:500;margin:0 0 3px}
+  .card .m{font-size:12px;color:var(--t3)}
+  .hot{color:var(--t1);font-weight:600}
+  .xb{display:grid;place-items:center;width:32px;height:44px}
+  .xt{display:none;grid-column:1/-1;padding-top:10px}
+  .card.exp .xt{display:block}
+  .card .xt .m.ml{display:block;font-size:13px;color:var(--t2)}
+  .row{margin-top:12px}
+  .row .btn{padding:10px 0;font-size:14px}
+  .zgrid{grid-template-columns:minmax(0,1fr);gap:0}
+  .zc{display:flex;align-items:center;padding:0;border-bottom:1px solid var(--line)}
+  .zc::before,.zc .im{display:none}
+  .zc>a{flex:1;min-width:0;background:none;border-radius:0;overflow:visible;padding:13px 0 13px 42px}
+  .zc>a::before,.zc>a::after{content:"";position:absolute;left:0;background:#7d7d87;border-radius:2px 4px 4px 4px}
+  .zc>a::before{top:50%;margin-top:-9px;width:28px;height:20px}
+  .zc>a::after{top:50%;margin-top:-13px;width:13px;height:6px;border-radius:3px 3px 0 0}
+  .zc .nm,.zc>a:hover .nm{background:none;padding:0;min-height:0}
+  .zc .nm b{font-size:15px;font-weight:600}
+  .zc .nm small{margin-top:1px;color:var(--t3)}
+  .phd h2{font-size:22px;flex-basis:100%}
+  .phd .btn{padding:7px 11px;font-size:13px;font-weight:500}
+  .sub{font-size:13px;margin-bottom:12px}
+  .h3{font-size:15px;margin:22px 0 6px}
+  .paste{padding:12px;margin-top:18px}
+  .paste b{font-size:14px;margin-bottom:8px}
+  .paste .mact .btn{flex:1 1 0;padding:10px 6px}
+  .addrow{margin-top:12px}
+  .crumb{font-size:13px;margin-bottom:4px}
+  .lab{margin:14px 0 8px}
+  #addBox.open{padding:16px 16px 24px}
+  #addBtn{margin-top:16px;padding:12px}
+  .tabs a{flex:1;text-align:center;padding:10px 4px 12px}
   .mobonly{display:inline-grid!important}
   .modal{align-items:flex-end;padding:0}
   .mbox{border-radius:22px 22px 0 0;max-width:none;max-height:94vh}
@@ -230,10 +322,11 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
         <div class="dup" id="dup" hidden><span>這部影片已經分享過了</span><button data-act="jumpDup">帶我去</button></div>
         <span class="lab">分類（記住上次選擇）</span>
         <div class="pills" id="addCats"></div>
-        <span class="lab" style="display:flex;justify-content:space-between;align-items:center">標籤（可事後再補）<button class="lk" data-act="manage" id="manageBtn2" style="letter-spacing:0">管理／刪除標籤</button></span>
-        <div class="pills" id="addTags"></div>
-        <div class="row2"><input type="text" id="newTag" placeholder="新標籤…"><button class="btn" data-act="addTag" data-m="add">＋</button></div>
-        <div id="addZoneBox" hidden><span class="lab">專區（可不選）</span><div class="pills" id="addZones"></div></div>
+        <details class="fold"><summary><span>標籤</span><small id="addTagSum"></small></summary>
+          <div class="pills" id="addTags"></div>
+          <div class="row2"><input type="text" id="newTag" placeholder="新標籤…"><button class="btn" data-act="addTag" data-m="add" aria-label="新增標籤">＋</button></div>
+          <button class="lk" data-act="manage" id="manageBtn2">管理／刪除標籤</button></details>
+        <details class="fold" id="addZoneBox" hidden><summary><span>專區</span><small id="addZoneSum"></small></summary><div class="pills" id="addZones"></div></details>
         <span class="lab">一句話情境備註（可留空）</span>
         <input type="text" id="note" placeholder="例如：適合丟給還在內耗的朋友">
         <button class="btn pri" id="addBtn" data-act="add">存入並複製連結</button>
@@ -250,10 +343,15 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
       <div class="head">
         <h1>影片知識庫</h1>
         <span class="sync" id="sync"></span>
-        <button class="lk" data-act="refresh" aria-label="重新整理">重新整理</button>
+        <button class="btn pvb" data-act="pvOpen"><i class="dot" id="siteDot"></i>看觀眾畫面</button>
+        <button class="lk rf" data-act="refresh" aria-label="重新整理"><span class="dl">重新整理</span><span class="ml" aria-hidden="true">↻</span></button>
         <button class="btn round w mobonly" data-act="mob" data-p="addBox" aria-label="新增影片">＋</button>
       </div>
-      <div class="tools"><button class="btn" data-act="zoneOpen">專區管理</button><button class="btn" data-act="pvOpen"><i class="dot" id="siteDot"></i>看觀眾畫面</button></div>
+      <nav class="tabs" id="tabs" aria-label="後台分頁">
+        <a href="#" data-p="lib">影片</a><a href="#zones" data-p="zones">專區</a><a href="#site" data-p="site">觀眾頁</a><a href="#clicks" data-p="clicks">點擊</a>
+      </nav>
+      <div id="vPage" hidden></div>
+      <div id="vLib">
       <div class="bar">
         <input class="s" type="text" id="q" placeholder="搜尋標題、備註、頻道或標籤" aria-label="搜尋">
         <div class="seg"><button data-act="sort" data-s="time" class="on">最新分享</button><button data-act="sort" data-s="clicks">最多點擊</button></div>
@@ -265,6 +363,7 @@ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid transp
       </div>
       <div class="list-wrap"><div id="list"><div class="empty">載入中…</div></div></div>
       <div style="text-align:center;margin-top:12px"><button class="btn" id="more" data-act="more" hidden>載入更多</button></div>
+      </div>
     </main>
   </div>
 </div>
@@ -408,6 +507,7 @@ const S = {
   key: lsGet('key') || '', links: [], logs: new Map(), tags: [],
   cat: '全部', tag: '', q: '', sort: 'time', limit: PAGE, open: new Set(),
   addCat: lsGet('addCat') || CATS[0], addTags: new Set(lsGet('addTags') || []),
+  exp: '', view: { p: 'lib', id: '' }, skips: null, pasting: false,
   zones: null, site: null, addZones: new Set(), z: null, pv: null, // zones 為 null＝後端還是舊版
   manage: false, pending: new Map(), edit: null, card: null,
   imp: { src: 'liked', items: [], next: '', queue: [], loading: false, loaded: false, saving: false }
@@ -436,6 +536,7 @@ function applyData(d) {
   S.tags = d.tags || [];
   S.zones = Array.isArray(d.zones) ? d.zones : null;
   S.site = d.site || null;
+  S.skips = Array.isArray(d.skips) ? d.skips : null;
   S.links.forEach(l => { l.zones = l.zones || []; });
   S.logs = new Map();
   (d.logs || []).forEach(l => {
@@ -452,7 +553,7 @@ async function load(manual) {
     const d = await api('list');
     applyData(d); renderAll();
     $('#sync').textContent = '';
-    lsSet('cache', { links: d.links, logs: d.logs.slice(0, 500), tags: d.tags, categories: d.categories, zones: d.zones, site: d.site });
+    lsSet('cache', { links: d.links, logs: d.logs.slice(0, 500), tags: d.tags, categories: d.categories, zones: d.zones, site: d.site, skips: d.skips });
   } catch (e) {
     $('#sync').textContent = '';
     if (e.message !== 'unauthorized') toast('讀取失敗：' + e.message, '重試', () => load(true), 6000);
@@ -526,6 +627,8 @@ function renderAdd() {
   $('#addTags').innerHTML = S.tags.map(t => S.manage
     ? `<span class="pill${S.addTags.has(t) ? ' on' : ''}"><button style="all:unset;cursor:pointer" data-act="addTagSel" data-v="${esc(t)}">#${esc(t)}</button><button class="x" data-act="delTag" data-v="${esc(t)}" aria-label="刪除標籤 ${esc(t)}">✕</button></span>`
     : pill('#' + esc(t), S.addTags.has(t), 'addTagSel', `data-v="${esc(t)}"`)).join('') || '<span class="sync">還沒有標籤</span>';
+  $('#addTagSum').textContent = [...S.addTags].map(t => '#' + t).join(' ') || '不選也可以';
+  $('#addZoneSum').textContent = [...S.addZones].map(zGet).filter(Boolean).map(zLabel).join('、') || '不選也可以';
   $('#addZoneBox').hidden = !S.zones || !S.zones.length;
   $('#addZones').innerHTML = zPills(S.addZones, 'addZone');
 }
@@ -536,44 +639,143 @@ const zKids = id => (S.zones || []).filter(z => z.parent === id);
 const zGet = id => (S.zones || []).find(z => z.id === id);
 const zLabel = z => (z.parent && zGet(z.parent) ? zGet(z.parent).name + '／' : '') + z.name;
 const zOrdered = () => zTops().flatMap(z => [z, ...zKids(z.id)]);
-const zPills = (set, act) => zOrdered().map(z => pill(esc(zLabel(z)), set.has(z.id), act, `data-v="${esc(z.id)}"`)).join('') || '<span class="sync">還沒有專區，請到「專區管理」新增</span>';
+const zPills = (set, act) => zOrdered().map(z => pill(esc(zLabel(z)), set.has(z.id), act, `data-v="${esc(z.id)}"`)).join('') || '<span class="sync">還沒有專區，請到「專區」分頁新增</span>';
 const zCount = id => { const ids = [id, ...zKids(id).map(z => z.id)]; return S.links.filter(l => l.zones.some(x => ids.includes(x))).length; };
 const needNew = () => { if (S.zones) return false; toast('請先把新版 Code.gs 部署到 Apps Script，再重新整理', null, null, 6000); return true; };
 function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
 
-function zoneOpen() { if (needNew()) return; S.z = null; zoneHome(); $('#zoneModal').hidden = false; }
-function zoneHome() {
-  S.z = null;
-  const c = S.site || {}, tops = zTops();
-  $('#zTitle').textContent = '專區管理';
-  $('#zBody').innerHTML = `
-    <div class="zbox"><div class="zh"><b>觀眾頁：${c.open ? '公開中' : '關閉中'}</b><button class="btn${c.open ? '' : ' pri'}" data-act="siteToggle">${c.open ? '關閉' : '公開'}</button></div>
-      <span class="lab" style="margin-top:0">網站名稱</span><input type="text" id="siteTitle" maxlength="40" value="${esc(c.title)}">
-      <span class="lab">一句介紹</span><input type="text" id="siteIntro" maxlength="120" value="${esc(c.intro)}">
-      <div class="row2"><button class="btn" data-act="siteSave">儲存文字</button><button class="btn" data-act="siteCopy">複製觀眾頁網址</button></div></div>`
-    + tops.map((z, i) => `<div class="zbox"><div class="zh"><b>${esc(z.name)}</b>
-        <button class="lk" data-act="zMove" data-v="${esc(z.id)}" data-d="-1" aria-label="${esc(z.name)} 往上移"${i ? '' : ' disabled style="opacity:.3"'}>↑</button>
-        <button class="lk" data-act="zMove" data-v="${esc(z.id)}" data-d="1" aria-label="${esc(z.name)} 往下移"${i < tops.length - 1 ? '' : ' disabled style="opacity:.3"'}>↓</button>
-        <button class="btn" style="background:var(--fill2)" data-act="zEdit" data-v="${esc(z.id)}">編輯／放影片</button></div>
-        <div class="sync" style="margin-bottom:10px">${zCount(z.id)} 部影片${z.pinned ? '・首頁常駐' : ''}${z.hidden ? '・已隱藏' : ''}${zCount(z.id) ? '' : '・空的，觀眾看不到'}</div>
-        <div class="pills">${zKids(z.id).map(k => `<button class="pill" data-act="zEdit" data-v="${esc(k.id)}">${esc(k.name)}<span class="cnt">${zCount(k.id)}${k.hidden ? '・隱藏' : ''}</span></button>`).join('')}</div>
-        <div class="row2"><input type="text" maxlength="40" data-znew="${esc(z.id)}" placeholder="在這裡面新增分類" aria-label="在 ${esc(z.name)} 新增分類"><button class="btn" style="background:var(--fill2)" data-act="zNew" data-v="${esc(z.id)}" aria-label="新增分類">＋</button></div></div>`).join('')
-    + `<div class="row2"><input type="text" maxlength="40" data-znew="" placeholder="新增專區，例如：冥想專區" aria-label="新增專區"><button class="btn" data-act="zNew" data-v="" aria-label="新增專區">＋</button></div>`;
+/* ---------- 分頁：#zones、#zone/ID、#site、#clicks，沒有 # 就是影片 ---------- */
+function setView() {
+  const m = location.hash.match(/^#(zones|zone|site|clicks)(?:\/([a-z0-9]+))?$/i);
+  S.view = m ? { p: m[1], id: m[2] || '' } : { p: 'lib', id: '' };
 }
-function zoneEdit(id) {
+addEventListener('hashchange', () => { setView(); zoneClose(); renderList(); scrollTo(0, 0); });
+document.addEventListener('click', e => { // 手機：點標題是展開，不是離開後台
+  const t = e.target.closest('.card .bd');
+  if (!t || !matchMedia('(max-width:899px)').matches) return;
+  e.preventDefault();
+  const id = t.closest('.card').dataset.id;
+  S.exp = S.exp === id ? '' : id; renderList();
+});
+document.addEventListener('click', e => { // 「影片」分頁：把 # 整個拿掉
+  if (!e.target.closest('#tabs a[data-p=lib]')) return;
+  e.preventDefault();
+  history.pushState(null, '', location.pathname + location.search);
+  setView(); renderList(); scrollTo(0, 0);
+});
+addEventListener('popstate', () => { setView(); renderList(); });
+
+function renderPage() {
+  const box = $('#vPage'), key = S.view.p + S.view.id, keep = {}, act = document.activeElement;
+  // 重畫時保留還沒送出的文字和游標
+  if (box.dataset.key === key) box.querySelectorAll('[data-keep]').forEach(x => { keep[x.dataset.keep] = [x.value, x === act]; });
+  box.dataset.key = key;
+  const old = '<div class="empty">請先把新版 Code.gs 部署到 Apps Script，再按「重新整理」</div>';
+  box.innerHTML = !S.links.length && !S.zones ? '<div class="empty">載入中…</div>'
+    : S.view.p === 'clicks' ? clicksPage() : !S.zones ? old
+    : S.view.p === 'zones' ? zonesPage() : S.view.p === 'zone' ? zonePage(S.view.id) : sitePage();
+  box.querySelectorAll('[data-keep]').forEach(x => { const k = keep[x.dataset.keep]; if (k) { x.value = k[0]; if (k[1]) x.focus(); } });
+}
+
+const zVideos = id => { const ids = [id, ...zKids(id).map(z => z.id)]; return S.links.filter(l => l.zones.some(x => ids.includes(x))).sort((a, b) => b.createdAt - a.createdAt); };
+function zoneCards(list) {
+  return `<div class="zgrid">${list.map((z, i) => {
+    const vs = zVideos(z.id), k = zKids(z.id).length;
+    const info = [k ? k + ' 個分類' : '', vs.length ? vs.length + ' 部影片' : '還沒有影片', z.pinned ? '首頁常駐' : '', z.hidden ? '已隱藏' : ''].filter(Boolean).join('・');
+    return `<div class="zc"><a href="#zone/${esc(z.id)}"><span class="im">${vs.slice(0, 2).map(l => `<img loading="lazy" alt="" src="https://img.youtube.com/vi/${esc(l.ytId)}/mqdefault.jpg">`).join('')}</span><span class="nm"><b>${esc(z.name)}</b><small>${info}</small></span></a>
+      ${list.length > 1 ? `<div class="mv"><button class="lk" data-act="zMove" data-v="${esc(z.id)}" data-d="-1" aria-label="${esc(z.name)} 往前移"${i ? '' : ' disabled'}>←</button><button class="lk" data-act="zMove" data-v="${esc(z.id)}" data-d="1" aria-label="${esc(z.name)} 往後移"${i < list.length - 1 ? '' : ' disabled'}>→</button></div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+const zNewRow = (parent, ph) => `<div class="addrow"><input type="text" maxlength="40" data-keep="new" data-znew="${esc(parent)}" placeholder="${ph}" aria-label="${ph}"><button class="btn" data-act="zNew" data-v="${esc(parent)}">新增</button></div>`;
+
+function zonesPage() {
+  return `<p class="sub">點資料夾進去，就能貼連結、放影片。箭頭可以調整觀眾看到的順序。</p>${zoneCards(zTops())}${zNewRow('', '新專區的名稱')}`;
+}
+function zonePage(id) {
+  const z = zGet(id);
+  if (!z) return '<div class="empty">找不到這個專區。<a href="#zones" style="color:inherit">回到專區</a></div>';
+  const kids = zKids(id), own = S.links.filter(l => l.zones.includes(id)).sort((a, b) => b.createdAt - a.createdAt), up = z.parent && zGet(z.parent);
+  return `<nav class="crumb" aria-label="位置"><a href="#zones">專區</a><span>›</span>${up ? `<a href="#zone/${esc(up.id)}">${esc(up.name)}</a><span>›</span>` : ''}<span>${esc(z.name)}</span></nav>
+    <div class="phd"><h2>${esc(z.name)}</h2><button class="btn" data-act="zCopy" data-v="${esc(id)}">複製分享連結</button><button class="btn" data-act="zSet" data-v="${esc(id)}">設定</button></div>
+    <p class="sub">${esc(z.desc || '')}${z.desc ? '<br>' : ''}${[z.pinned ? '常駐在觀眾頁首頁' : '', z.hidden ? '已隱藏，觀眾看不到' : '', zVideos(id).length ? '' : '還沒有影片，觀眾暫時看不到'].filter(Boolean).join('・')}</p>
+    ${!z.parent ? `<div class="h3">${kids.length ? '分類' : '要再細分的話，可以新增分類'}</div>${kids.length ? zoneCards(kids) : ''}${zNewRow(id, '新分類的名稱')}` : ''}
+    <div class="paste"><b>貼連結放進「${esc(z.name)}」</b><textarea id="zPaste" data-keep="paste" rows="2" placeholder="YouTube 連結，可以一次貼很多個" aria-label="YouTube 連結"></textarea>
+      <div class="mact"><button class="btn pri" data-act="zPaste"${S.pasting ? ' disabled' : ''}>${S.pasting ? '加入中…' : '加入這些影片'}</button><button class="btn" data-act="zPickOpen" data-v="${esc(id)}">從影片庫挑</button></div></div>
+    <div class="h3">${kids.length ? `直接放在「${esc(z.name)}」的影片` : '影片'}（${own.length}）</div>
+    ${own.length ? `<div class="vgrid">${own.map(card).join('')}</div>` : '<div class="empty">還沒有影片，貼上連結就會出現在這裡</div>'}`;
+}
+function sitePage() {
+  const c = S.site || {};
+  return `<div class="panel"><div class="phd"><h2 style="font-size:20px">${c.open ? '公開中' : '關閉中'}</h2><button class="btn${c.open ? '' : ' pri'}" data-act="siteToggle">${c.open ? '關閉觀眾頁' : '公開觀眾頁'}</button></div>
+    <p class="sub">${c.open ? '知道網址的人都能看到你的影片，看不到點擊數。' : '現在只有你能用「看觀眾畫面」看到。別人打開網址會看到「還在整理中」。'}</p>
+    <span class="lab">網站名稱</span><input type="text" id="siteTitle" data-keep="title" maxlength="40" value="${esc(c.title)}">
+    <span class="lab">一句介紹</span><input type="text" id="siteIntro" data-keep="intro" maxlength="120" value="${esc(c.intro)}">
+    <div class="mact"><button class="btn" data-act="siteCopy">複製網址</button><button class="btn pri" data-act="siteSave">儲存文字</button></div></div>`;
+}
+const SKIP_TEXT = { self: '你自己的裝置（設定了不計入）', bot: '機器人或連結預覽', prefetch: '瀏覽器預先載入，還沒真的打開', meta: 'IG／FB 伺服器在檢查連結' };
+function clicksPage() {
+  const name = id => { const l = S.links.find(x => x.id === id); return esc(l ? l.title : '（已刪除的影片）'); };
+  const all = [...S.logs].flatMap(([id, a]) => a.map(g => ({ id, ...g }))).sort((a, b) => b.ts - a.ts);
+  const week = all.filter(g => g.ts > Date.now() - 7 * 864e5).length;
+  return `<p class="sub">最近 7 天 ${week} 次點擊，全部 ${all.length} 次。</p><div class="h3" style="margin-top:0">最近的點擊</div>
+    ${all.slice(0, 50).map(g => `<div class="ck"><span>${name(g.id)}</span><button class="lk" data-act="delLog" data-id="${esc(g.id)}" data-lid="${esc(g.logId)}" aria-label="刪除這筆點擊">✕</button><small>${esc(fmtTime(g.ts))}・${esc(g.device)}${g.visitor ? '・訪客 ' + esc(g.visitor) : ''}</small></div>`).join('') || '<div class="empty">還沒有點擊</div>'}
+    <div class="h3">沒有算進去的</div>
+    ${!S.skips ? '<div class="empty">部署新版 Code.gs 後開始記錄</div>' : S.skips.map(k => `<div class="ck"><span>${name(k[0])}</span><span></span><small>${esc(fmtTime(k[1]))}・${esc(k[3])}・${esc(SKIP_TEXT[k[2]] || k[2])}</small></div>`).join('') || '<div class="empty">目前沒有</div>'}`;
+}
+
+/* ---------- 專區的動作 ---------- */
+async function zonePaste() {
+  const zone = S.view.id, el = $('#zPaste');
+  const ids = [...new Set((el.value.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)[A-Za-z0-9_-]{11}/g) || []).map(x => x.slice(-11)))];
+  if (!ids.length) return toast('沒有找到 YouTube 連結');
+  if (S.pasting) return;
+  S.pasting = true; renderList();
+  let added = 0, linked = 0, missing = 0, ok = false;
+  try {
+    for (let i = 0; i < ids.length; i += 50) {
+      const c = await api('importCandidates', { source: 'ids', ids: ids.slice(i, i + 50) }); // 先查標題，才能建議分類和標籤
+      if (c.status !== 'ok') throw new Error(c.message || c.status);
+      missing += c.missing || 0;
+      if (!c.items.length) continue;
+      const r = await api('bulkAdd', { zone, items: c.items.map(it => ({ ytId: it.ytId, category: suggestCat(it), tags: [...suggestTags(it)], note: '' })) });
+      if (r.status !== 'ok') throw new Error(r.message || r.status);
+      if (!Array.isArray(r.linked)) throw new Error('影片已存進影片庫，但後端還是舊版，沒有放進專區。請部署新版 Code.gs');
+      r.added.forEach(l => { l.zones = l.zones || []; S.links.unshift(l); l.tags.forEach(t => { if (!S.tags.includes(t)) S.tags.push(t); }); });
+      S.links.forEach(l => { if (r.linked.includes(l.id) && !l.zones.includes(zone)) l.zones.push(zone); });
+      added += r.added.length; linked += r.linked.length;
+    }
+    ok = true;
+  } catch (e) { if (e.message !== 'unauthorized') toast('沒有全部加入：' + e.message, null, null, 8000); }
+  S.pasting = false;
+  if (ok && $('#zPaste')) $('#zPaste').value = '';
+  renderAll();
+  if (ok) toast([added ? `新增 ${added} 部` : '', linked ? `${linked} 部原本就在影片庫，已放進來` : '', missing ? `${missing} 部已刪除或設為私人，沒有加入` : ''].filter(Boolean).join('；'), null, null, 6000);
+}
+async function zoneOut(id) {
+  const l = S.links.find(x => x.id === id), zone = S.view.id; if (!l) return;
+  const before = l.zones;
+  l.zones = l.zones.filter(x => x !== zone); renderAll();
+  try {
+    await api('updateMeta', { id, category: l.category, tags: l.tags, note: l.note, zones: l.zones, featured: !!l.featured, hidden: !!l.hidden, notePublic: !!l.notePublic });
+    toast('已移出，影片還在影片庫');
+  } catch (e) { l.zones = before; renderAll(); toast('沒有存成功，已還原'); }
+}
+function zoneClose() { $('#zoneModal').hidden = true; S.z = null; }
+/** mode：set＝名稱與設定；pick＝從影片庫勾選 */
+function zoneEdit(id, mode) {
   const z = zGet(id); if (!z) return;
-  S.z = { id, sel: new Set(S.links.filter(l => l.zones.includes(id)).map(l => l.id)), q: '' };
+  S.z = { id, mode, sel: new Set(S.links.filter(l => l.zones.includes(id)).map(l => l.id)), q: '' };
   S.z.first = new Set(S.z.sel); // 開啟時就在裡面的排最前面，勾選時不要跳動
-  $('#zTitle').textContent = zLabel(z);
-  $('#zBody').innerHTML = `<span class="lab" style="margin-top:0">名稱</span><input type="text" id="zName" maxlength="40" value="${esc(z.name)}">
+  $('#zTitle').textContent = mode === 'pick' ? `挑影片放進「${z.name}」` : `「${z.name}」的設定`;
+  $('#zBody').innerHTML = (mode === 'pick'
+    ? `<input type="text" id="zQ" placeholder="搜尋標題、頻道或標籤" aria-label="搜尋影片"><div class="sync" id="zCnt" style="margin-top:10px"></div><div class="zpick" id="zPick"></div>`
+    : `<span class="lab" style="margin-top:0">名稱</span><input type="text" id="zName" maxlength="40" value="${esc(z.name)}">
     <span class="lab">說明（可留空，觀眾看得到）</span><input type="text" id="zDesc" maxlength="120" value="${esc(z.desc)}">
-    <div style="margin-top:10px">${z.parent ? '' : `<label class="chk"><input type="checkbox" id="zPin"${z.pinned ? ' checked' : ''}><span>常駐在首頁最上面（大橫幅）</span></label>`}
-    <label class="chk"><input type="checkbox" id="zHide"${z.hidden ? ' checked' : ''}><span>先隱藏，不給觀眾看</span></label></div>
-    <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab">放在這裡的影片</span><span class="sync" id="zCnt"></span></div>
-    <input type="text" id="zQ" placeholder="搜尋標題、頻道或標籤" aria-label="搜尋影片">
-    <div class="zpick" id="zPick"></div>
-    <div class="mact sticky"><button class="btn" data-act="zBack">返回</button><button class="btn" data-act="zCopy">複製連結</button><button class="btn" style="color:#ff6b6b" data-act="zDel">刪除</button><button class="btn pri" data-act="zSave" id="zSave">儲存</button></div>`;
-  zonePick();
+    <div style="margin-top:10px">${z.parent ? '' : `<label class="chk"><input type="checkbox" id="zPin"${z.pinned ? ' checked' : ''}><span>常駐在觀眾頁首頁最上面（大橫幅）</span></label>`}
+    <label class="chk"><input type="checkbox" id="zHide"${z.hidden ? ' checked' : ''}><span>先隱藏，不給觀眾看</span></label></div>`)
+    + `<div class="mact sticky">${mode === 'pick' ? '' : '<button class="btn" style="color:#ff6b6b" data-act="zDel">刪除</button>'}<button class="btn" data-act="zoneClose">取消</button><button class="btn pri" data-act="zSave" id="zSave">儲存</button></div>`;
+  if (mode === 'pick') zonePick();
+  $('#zoneModal').hidden = false;
 }
 function zonePick() {
   const Z = S.z, z = zGet(Z.id), key = z.name.replace(/專區|\s/g, '').toLowerCase(), q = Z.q.trim().toLowerCase();
@@ -591,37 +793,37 @@ async function zoneCall(action, body, ok) {
     if (ok) ok(r);
     renderAll();
     return r;
-  } catch (e) { if (e.message !== 'unauthorized') toast('沒有存成功：' + e.message, null, null, 6000); }
+  } catch (e) { if (e.message !== 'unauthorized') { toast('沒有存成功：' + e.message, null, null, 6000); renderList(); } }
 }
 async function zoneNew(parentId) {
   const input = document.querySelector(`[data-znew="${CSS.escape(parentId)}"]`), name = input.value.trim();
   if (!name || input.disabled) return;
   input.disabled = true;
-  const r = await zoneCall('saveZone', { parent: parentId, name });
-  input.disabled = false;
-  if (r) { zoneHome(); toast(`已新增「${name}」`, '放影片', () => zoneEdit(r.id)); }
+  const r = await zoneCall('saveZone', { parent: parentId, name }, () => { input.value = ''; });
+  if (r) toast(`已新增「${name}」`, '進去', () => { location.hash = '#zone/' + r.id; });
 }
 async function zoneSave() {
-  const Z = S.z, name = $('#zName').value.trim(), btn = $('#zSave');
+  const Z = S.z, z = zGet(Z.id), pick = Z.mode === 'pick', name = pick ? z.name : $('#zName').value.trim(), btn = $('#zSave');
   if (!name) return toast('請輸入名稱');
   btn.disabled = true; btn.textContent = '儲存中…';
-  const body = { id: Z.id, name, desc: $('#zDesc').value.trim(), hidden: $('#zHide').checked, videoIds: [...Z.sel] };
-  if ($('#zPin')) body.pinned = $('#zPin').checked;
-  const r = await zoneCall('saveZone', body, () => S.links.forEach(l => { l.zones = l.zones.filter(x => x !== Z.id); if (Z.sel.has(l.id)) l.zones.push(Z.id); }));
-  if (r) { toast('已儲存'); if (S.z === Z) zoneHome(); } else { btn.disabled = false; btn.textContent = '儲存'; }
+  const body = { id: Z.id, name };
+  if (pick) body.videoIds = [...Z.sel];
+  else { body.desc = $('#zDesc').value.trim(); body.hidden = $('#zHide').checked; if ($('#zPin')) body.pinned = $('#zPin').checked; }
+  const r = await zoneCall('saveZone', body, () => { if (pick) S.links.forEach(l => { l.zones = l.zones.filter(x => x !== Z.id); if (Z.sel.has(l.id)) l.zones.push(Z.id); }); });
+  if (r) { toast('已儲存'); if (S.z === Z) zoneClose(); } else { btn.disabled = false; btn.textContent = '儲存'; }
 }
 async function zoneDel() {
   const z = zGet(S.z.id), n = zKids(z.id).length;
   if (!confirm(`確定刪除「${z.name}」${n ? `和裡面的 ${n} 個分類` : ''}嗎？影片本身不會被刪除。`)) return;
   const gone = [z.id, ...zKids(z.id).map(k => k.id)];
   const r = await zoneCall('deleteZone', { id: z.id }, () => { S.links.forEach(l => { l.zones = l.zones.filter(x => !gone.includes(x)); }); gone.forEach(x => S.addZones.delete(x)); });
-  if (r) { toast('已刪除'); zoneHome(); }
+  if (r) { zoneClose(); toast('已刪除'); location.hash = z.parent ? '#zone/' + z.parent : '#zones'; }
 }
 async function siteSave(open) {
   try {
     const r = await api('setSite', { open, title: $('#siteTitle').value.trim(), intro: $('#siteIntro').value.trim() });
     const was = S.site.open;
-    S.site = r.site; renderSide(); zoneHome();
+    S.site = r.site; renderAll();
     toast(open === was ? '已儲存' : open ? '觀眾頁已公開' : '觀眾頁已關閉');
   } catch (e) { if (e.message !== 'unauthorized') { toast('沒有存成功：' + e.message, null, null, 6000); load(true); } }
 }
@@ -652,21 +854,28 @@ function card(l) {
   const logs = S.logs.get(l.id) || [];
   const open = S.open.has(l.id);
   const yt = `https://www.youtube.com/watch?v=${encodeURIComponent(l.ytId)}`;
-  return `<article class="card" id="c-${esc(l.id)}" data-id="${esc(l.id)}">
+  const exp = S.exp === l.id;
+  return `<article class="card${exp ? ' exp' : ''}" id="c-${esc(l.id)}" data-id="${esc(l.id)}">
   <div class="thw"><a class="th" href="${yt}" target="_blank" rel="noopener noreferrer" title="直接看原片（不計入點擊）"><img loading="lazy" alt="" src="https://img.youtube.com/vi/${esc(l.ytId)}/mqdefault.jpg"></a>
     <button class="clk${l.clicks ? '' : ' zero'}" data-act="logs" aria-expanded="${open}">${l.clicks ? l.clicks + ' 次點擊' : '尚無點擊'}</button></div>
-  <a class="ttl" href="${yt}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a>
-  <div class="m">${esc(l.author || '')}${l.author ? ' <i>· ' : '<i>'}${esc(shortDate(l.createdAt))}</i></div>
+  <div class="bd"><a class="ttl" href="${yt}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a>
+  <div class="m"><span class="ml"><span class="${l.clicks ? 'hot' : ''}">${l.clicks ? l.clicks + ' 次點擊' : '尚無點擊'}</span>${l.featured ? ' · <span class="star">★</span>' : ''}${l.hidden ? ' · 不公開' : ''} · </span><span class="dl">${esc(l.author || '')}${l.author ? ' · ' : ''}</span><i>${esc(shortDate(l.createdAt))}</i></div></div>
+  <button class="xb" data-act="exp" aria-expanded="${exp}" aria-label="${exp ? '收起' : '展開'}"></button><div class="xt">
+  <div class="m ml">${esc(l.author || '')}</div>
   <div class="tg">${l.featured ? '<span class="star">★ 最推薦</span> ' : ''}<b>${esc(l.category)}</b>${l.tags.map(t => `#${esc(t)}`).join(' ')}</div>
   ${l.zones.length || l.hidden ? `<div class="tg">${l.hidden ? '<b>不公開</b>' : ''}${l.zones.map(zGet).filter(Boolean).map(z => '▸ ' + esc(zLabel(z))).join('　')}</div>` : ''}
   ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
   <div class="row"><button class="btn main" data-act="story">限動圖</button><button class="btn" data-act="copy">複製連結</button>
-    <details class="more"><summary aria-label="更多">···</summary><div class="menu"><button data-act="feat">${l.featured ? '取消最推薦' : '設為最推薦'}</button><button data-act="edit">編輯</button><button class="danger" data-act="del">刪除</button></div></details></div>
-  ${open ? `<div class="logs">${logs.length ? logs.map(g => `<div class="log"><span>${esc(fmtTime(g.ts, true))} · ${esc(g.device)}${g.visitor ? ' · 訪客 ' + esc(g.visitor) : ''}</span><button data-act="delLog" data-lid="${esc(g.logId)}" aria-label="刪除此筆">✕</button></div>`).join('') : '尚無點擊明細'}</div>` : ''}
+    <details class="more"><summary aria-label="更多">···</summary><div class="menu"><button data-act="feat">${l.featured ? '取消最推薦' : '設為最推薦'}</button><button data-act="edit">編輯</button>${S.view.p === 'zone' ? '<button data-act="zOut">移出這個專區</button>' : ''}<button class="danger" data-act="del">刪除</button></div></details></div>
+  ${open || exp ? `<div class="logs">${logs.length ? logs.map(g => `<div class="log"><span>${esc(fmtTime(g.ts, true))} · ${esc(g.device)}${g.visitor ? ' · 訪客 ' + esc(g.visitor) : ''}</span><button data-act="delLog" data-lid="${esc(g.logId)}" aria-label="刪除此筆">✕</button></div>`).join('') : '尚無點擊明細'}</div>` : ''}</div>
 </article>`;
 }
 
 function renderList() {
+  const lib = S.view.p === 'lib';
+  $('#vLib').hidden = !lib; $('#vPage').hidden = lib;
+  document.querySelectorAll('#tabs a').forEach(a => { const on = a.dataset.p === (S.view.p === 'zone' ? 'zones' : S.view.p); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  if (!lib) return renderPage();
   const all = visible();
   const shown = all.slice(0, S.limit);
   $('#list').innerHTML = shown.length ? shown.map(card).join('') : '<div class="empty" style="grid-column:1/-1">找不到符合條件的影片</div>';
@@ -696,6 +905,7 @@ function onUrlInput() {
   if (id) { $('#pvImg').src = `https://img.youtube.com/vi/${id}/mqdefault.jpg`; $('#pvTxt').textContent = dup ? '已收錄：' + dup.title : '準備存入'; }
 }
 function jumpTo(id) {
+  if (S.view.p !== 'lib') { S.view = { p: 'lib', id: '' }; history.pushState(null, '', location.pathname + location.search); }
   S.cat = '全部'; S.tag = ''; S.q = ''; $('#q').value = '';
   const idx = visible().findIndex(l => l.id === id);
   if (idx >= S.limit) S.limit = idx + 1;
@@ -1075,10 +1285,11 @@ document.addEventListener('click', e => {
     case 'manage': S.manage = !S.manage; renderSide(); renderAdd(); break;
     case 'delTag': delTag(v); break;
     case 'reset': S.cat = '全部'; S.tag = ''; S.q = ''; $('#q').value = ''; S.limit = PAGE; renderSide(); renderList(); break;
-    case 'sort': S.sort = b.dataset.s; document.querySelectorAll('[data-act=sort]').forEach(x => x.classList.toggle('on', x === b)); renderList(); break;
+    case 'sort': S.sort = b.classList.contains('on') && matchMedia('(max-width:899px)').matches ? (b.dataset.s === 'time' ? 'clicks' : 'time') : b.dataset.s; document.querySelectorAll('[data-act=sort]').forEach(x => x.classList.toggle('on', x.dataset.s === S.sort)); renderList(); break;
     case 'more': S.limit += PAGE; renderList(); break;
+    case 'exp': S.exp = S.exp === id ? '' : id; renderList(); break;
     case 'logs': S.open.has(id) ? S.open.delete(id) : S.open.add(id); renderList(); break;
-    case 'delLog': deleteLog(id, b.dataset.lid); break;
+    case 'delLog': deleteLog(id || b.dataset.id, b.dataset.lid); break;
     case 'del': deleteLink(id); break;
     case 'edit': openEdit(id); break;
     case 'edCat': S.edit.cat = v; renderEdit(); break;
@@ -1086,15 +1297,16 @@ document.addEventListener('click', e => {
     case 'edZone': toggle(S.edit.zones, v); renderEdit(); break;
     case 'addZone': toggle(S.addZones, v); renderAdd(); break;
     case 'feat': setFeatured(id); break;
-    case 'zoneOpen': zoneOpen(); break;
-    case 'zoneClose': $('#zoneModal').hidden = true; S.z = null; break;
+    case 'zoneClose': zoneClose(); break;
     case 'zNew': zoneNew(v); break;
-    case 'zEdit': zoneEdit(v); break;
-    case 'zBack': zoneHome(); break;
+    case 'zSet': zoneEdit(v, 'set'); break;
+    case 'zPickOpen': zoneEdit(v, 'pick'); break;
     case 'zSave': zoneSave(); break;
     case 'zDel': zoneDel(); break;
-    case 'zMove': b.disabled = true; zoneCall('moveZone', { id: v, dir: Number(b.dataset.d) }).then(() => { if (!S.z) zoneHome(); }); break;
-    case 'zCopy': copyUrl(`${SHARE_BASE}#/z/${S.z.id}`); break;
+    case 'zPaste': zonePaste(); break;
+    case 'zOut': zoneOut(id); break;
+    case 'zMove': b.disabled = true; zoneCall('moveZone', { id: v, dir: Number(b.dataset.d) }); break;
+    case 'zCopy': copyUrl(`${SHARE_BASE}#/z/${v}`); break;
     case 'siteToggle':
       if (!S.site.open && !confirm(`公開後，知道網址的人都能看到 ${S.links.filter(l => !l.hidden).length} 部影片的標題、分類、標籤和專區。點擊數和沒勾選公開的備註不會出現。要公開嗎？`)) break;
       b.disabled = true; siteSave(!S.site.open); break;
@@ -1147,7 +1359,7 @@ $('#impList').addEventListener('keydown', e => {
 });
 $('#zBody').addEventListener('change', e => { const v = e.target.dataset.zv; if (v && S.z) { e.target.checked ? S.z.sel.add(v) : S.z.sel.delete(v); $('#zCnt').textContent = `已選 ${S.z.sel.size} 部`; } });
 $('#zBody').addEventListener('input', e => { if (e.target.id === 'zQ' && S.z) { S.z.q = e.target.value; zonePick(); } });
-$('#zBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.znew !== undefined && !e.isComposing) { e.preventDefault(); zoneNew(e.target.dataset.znew); } });
+$('#vPage').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.znew !== undefined && !e.isComposing) { e.preventDefault(); zoneNew(e.target.dataset.znew); } });
 ['#impHideGame', '#impHideAdded'].forEach(s => $(s).addEventListener('change', impRender));
 $('#impQ').addEventListener('input', debounce(impRender, 200));
 $('#url').addEventListener('input', onUrlInput);
@@ -1163,7 +1375,7 @@ $('#avatarFile').addEventListener('change', e => {
   r.onload = ev => { const im = new Image(); im.onload = () => { cur.avatar = im; if (S.card === cur) drawCard(); }; im.src = ev.target.result; };
   r.readAsDataURL(f);
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') { $('#editModal').hidden = true; $('#importModal').hidden = true; $('#zoneModal').hidden = true; S.z = null; if (S.pv) pvClose(); if (!$('#cardModal').hidden) { $('#cardModal').hidden = true; S.card = null; } } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('#editModal').hidden = true; $('#importModal').hidden = true; zoneClose(); if (S.pv) pvClose(); if (!$('#cardModal').hidden) { $('#cardModal').hidden = true; S.card = null; } } });
 
 /* ====== 示範模式（?demo=1，不連線，資料只在記憶體） ====== */
 const demo = DEMO ? (() => {
@@ -1183,7 +1395,7 @@ const demo = DEMO ? (() => {
 async function demoApi(action, d) {
   await new Promise(r => setTimeout(r, 120));
   switch (action) {
-    case 'list': return { status: 'ok', categories: ['心理與情緒', '關係與家庭', '覺察與成長', '身體與健康', '能量與靈性', '命理與工具'], links: demo.links.map(l => ({ ...l, clicks: demo.logs.filter(g => g[0] === l.id).length })), logs: demo.logs, tags: demo.tags, zones: demo.zones.map(z => ({ ...z })), site: { ...demo.site } };
+    case 'list': return { status: 'ok', categories: ['心理與情緒', '關係與家庭', '覺察與成長', '身體與健康', '能量與靈性', '命理與工具'], skips: [['p3n8vq', Date.now() - 5e6, 'meta', '電腦'], ['k7m2xp', Date.now() - 9e6, 'self', 'iPhone']], links: demo.links.map(l => ({ ...l, zones: [...l.zones], clicks: demo.logs.filter(g => g[0] === l.id).length })), logs: demo.logs, tags: demo.tags, zones: demo.zones.map(z => ({ ...z })), site: { ...demo.site } };
     case 'saveZone': {
       let z = demo.zones.find(x => x.id === d.id);
       if (!z) { z = { id: 'z' + Math.random().toString(36).slice(2, 7), parent: d.parent || '', desc: '', pinned: false, hidden: false }; demo.zones.push(z); }
@@ -1226,12 +1438,15 @@ async function demoApi(action, d) {
         { ytId: 'aqz-KE-bpKQ', title: '這關卡我打了 8 小時！最難 Boss 終於破了', author: '遊戲實況台', ytCat: '20', dur: 3605, addedAt: t - y / 2 },
         { ytId: 'kJQP7kiw5Fk', title: '生命靈數 7 號人的天賦與課題', author: '神仙補習班', ytCat: '24', dur: 2400, addedAt: t - 1.5 * y }
       ];
+      if (d.source === 'ids') { const items = d.ids.map(i => pool.find(p => p.ytId === i)).filter(Boolean); return { status: 'ok', items: items.map(p => ({ channelId: '', publishedAt: 0, views: 0, ...p })), next: '', missing: d.ids.length - items.length }; }
       return { status: 'ok', items: pool.map(p => ({ channelId: '', publishedAt: p.addedAt - 864e5 * 10, views: 1000, ...p })), next: '', missing: 0 };
     }
     case 'bulkAdd': {
-      const added = d.items.filter(it => !demo.links.some(l => l.ytId === it.ytId)).map(it => ({ id: 'b' + Math.random().toString(36).slice(2, 7), ytId: it.ytId, title: '（示範匯入）' + it.ytId, url: '', createdAt: it.when || Date.now(), clicks: 0, category: it.category, tags: it.tags, note: '', zones: [], author: '示範', channelId: '', views: 0, publishedAt: it.when || 0 }));
+      const linked = d.zone ? demo.links.filter(l => d.items.some(it => it.ytId === l.ytId)).map(l => l.id) : [];
+      demo.links.forEach(l => { if (linked.includes(l.id) && !l.zones.includes(d.zone)) l.zones.push(d.zone); });
+      const added = d.items.filter(it => !demo.links.some(l => l.ytId === it.ytId)).map(it => ({ id: 'b' + Math.random().toString(36).slice(2, 7), ytId: it.ytId, title: '（示範匯入）' + it.ytId, url: '', createdAt: it.when || Date.now(), clicks: 0, category: it.category, tags: it.tags, note: '', zones: d.zone ? [d.zone] : [], author: '示範', channelId: '', views: 0, publishedAt: it.when || 0 }));
       demo.links.push(...added);
-      return { status: 'ok', added, skipped: d.items.length - added.length };
+      return { status: 'ok', added: added.map(l => ({ ...l, zones: [...l.zones] })), linked, skipped: d.items.length - added.length - linked.length };
     }
   }
   return { status: 'bad_action' };
@@ -1242,6 +1457,7 @@ async function demoApi(action, d) {
   if (DEMO) { document.title += '（示範）'; S.key = 'demo'; }
   if (!S.key) return showGate();
   $('#app').hidden = false;
+  setView();
   renderAdd();
   load();
 })();
