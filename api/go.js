@@ -7,6 +7,7 @@
 // - 來自 Meta（IG/FB）機房 IP 的請求不記點擊：IG 加連結貼圖、發限動時會用一般瀏覽器 UA 來檢查連結。
 // - 管理面板可在「這台裝置」設 ytk_self=1 cookie，之後這台裝置點自己的連結不記點擊。
 // - 每筆點擊另外送「訪客代碼」（IP + 裝置類別的雜湊前 6 碼，不含影片）與 UA 摘要，方便判斷是不是同一人。
+// - 從觀眾頁點進來的（&from=site）裝置欄會多「・觀眾頁」，看得出來源。
 export const config = { runtime: 'edge' };
 
 const TTL_MS = 60 * 60 * 1000; // 邊緣記憶體快取 1 小時（刪除影片後最多 1 小時內仍可能轉址）
@@ -21,7 +22,8 @@ const YT_HOST_RE = /^https:\/\/(www\.youtube\.com|youtu\.be)\//;
 export default async function handler(req, ctx) {
   const GAS_URL = process.env.GAS_URL;
   const LOG_KEY = process.env.LOG_KEY;
-  const id = (new URL(req.url).searchParams.get('id') || '').trim();
+  const params = new URL(req.url).searchParams;
+  const id = (params.get('id') || '').trim();
   if (!ID_RE.test(id) || !GAS_URL) return plain('Not found', 404);
 
   const target = await resolve(GAS_URL, id);
@@ -37,7 +39,7 @@ export default async function handler(req, ctx) {
       fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'log', logKey: LOG_KEY, id, device, fp, visitor: v.slice(0, 6), ua: ua.slice(0, 200) }),
+        body: JSON.stringify({ action: 'log', logKey: LOG_KEY, id, device: params.get('from') === 'site' ? device + '・觀眾頁' : device, fp, visitor: v.slice(0, 6), ua: ua.slice(0, 200) }),
       })
     ).catch(() => {});
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
